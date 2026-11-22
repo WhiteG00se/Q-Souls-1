@@ -8,7 +8,6 @@
 - Target the legitimate Steam release of Dark Souls Remastered. Require Steam and preserve normal Steam authentication.
 - The mod will be distributed as the whole repository as a GitHub ZIP or repo clone, runnable through `_launch-Q-Souls-1.exe` without requiring a compiler.
 - Do not add game files or third-party mods without permission. Keep user-supplied optional mods and extracted game data out of Git.
-- Shared SDKs/tools live under D:/AI. Keep temporary files under `D:\AI\Temp\Q-Souls-1`, outside Git.
 - Bump the minor version only for changes that matter to potential users, such as features, bug fixes, or user-facing documentation (including README). Internal-only changes, such as AGENTS.md edits, do not require a bump. For qualifying uncommitted changes, compare `VERSION.txt` with `HEAD` and increment its minor version once only if it is not already higher.
 - Never commit or push unless requested.
 - Only the user performs E2E testing. Do not launch or control the game for testing; limit agent checks to builds, static checks, and isolated tests.
