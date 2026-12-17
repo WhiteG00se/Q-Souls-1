@@ -1,3 +1,4 @@
+#Requires -PSEdition Desktop
 $ErrorActionPreference = 'Stop'
 try {
     $saveRoot = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'NBGI\DARK SOULS REMASTERED'

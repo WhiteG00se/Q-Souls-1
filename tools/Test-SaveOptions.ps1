@@ -1,3 +1,4 @@
+#Requires -PSEdition Desktop
 $ErrorActionPreference = 'Stop'
 $repository = Split-Path -Parent $PSScriptRoot
 $temporary = Join-Path 'D:\AI\Temp\Q-Souls-1\save-options-tests' ([Guid]::NewGuid().ToString('N'))

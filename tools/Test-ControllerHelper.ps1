@@ -1,3 +1,4 @@
+#Requires -PSEdition Desktop
 param([string]$Compiler = 'D:\AI\Tools\LLVM-MinGW\llvm-mingw-20260908-ucrt-x86_64\bin\clang++.exe')
 $ErrorActionPreference = 'Stop'
 $temporary = 'D:\AI\Temp\Q-Souls-1\controller-tests'

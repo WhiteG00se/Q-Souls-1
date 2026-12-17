@@ -1,3 +1,4 @@
+#Requires -PSEdition Desktop
 param([switch]$CheckOnly, [ValidateSet('Auto', 'Enabled', 'Disabled')][string]$CoopMode = 'Auto', [ValidatePattern('^[a-zA-Z0-9]{1,120}$')][string]$SaveExtension)
 
 $ErrorActionPreference = 'Stop'

@@ -1,3 +1,4 @@
+#Requires -PSEdition Desktop
 param([string]$GamePath = 'D:\Games\Steam\steamapps\common\DARK SOULS REMASTERED')
 $ErrorActionPreference = 'Stop'
 $repository = Split-Path -Parent $PSScriptRoot

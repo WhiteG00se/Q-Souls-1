@@ -1,3 +1,4 @@
+#Requires -PSEdition Desktop
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 $repository = Split-Path -Parent $PSScriptRoot

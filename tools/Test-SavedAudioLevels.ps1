@@ -1,3 +1,4 @@
+#Requires -PSEdition Desktop
 param([string]$TempRoot = 'D:\AI\Temp\Q-Souls-1\music-volume')
 $ErrorActionPreference = 'Stop'
 . (Join-Path (Split-Path -Parent $PSScriptRoot) 'launcher\Read-SavedAudioLevels.ps1')

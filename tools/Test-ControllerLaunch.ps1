@@ -1,3 +1,4 @@
+#Requires -PSEdition Desktop
 # Test only the settings/environment portions of the real launch script, with a fake launcher.
 $ErrorActionPreference = 'Stop'
 $repository = Split-Path -Parent $PSScriptRoot

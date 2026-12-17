@@ -1,3 +1,4 @@
+#Requires -PSEdition Desktop
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot '..\launcher\Initialize-SeamlessRuntime.ps1')
 $temporary = Join-Path 'D:\AI\Temp\Q-Souls-1\seamless-runtime-tests' ([Guid]::NewGuid().ToString('N'))
