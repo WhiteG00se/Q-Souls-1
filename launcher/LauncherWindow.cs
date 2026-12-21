@@ -45,6 +45,21 @@ public static class LauncherFiles
             if (Directory.Exists(item) && (File.GetAttributes(item) & FileAttributes.ReparsePoint) != 0)
                 throw new IOException("Settings cannot be written through a directory link: " + item);
     }
+    public static string ExtractFeatures(string markdown)
+    {
+        Match section = Regex.Match(markdown ?? "", @"(?ims)^[ \t]*#[ \t]+Features[ \t]*(?:\r?\n|\z)(?<body>.*?)(?=^[ \t]*#[ \t]+|\z)");
+        if (!section.Success) return "";
+        string body = section.Groups["body"].Value.Trim();
+        return body.Length == 0 ? "" : Regex.Replace(body, @"\r\n|\n|\r", Environment.NewLine);
+    }
+    public static string ReadFeatures(string readmePath)
+    {
+        if (!File.Exists(readmePath)) return "README.md was not found.";
+        try {
+            string features = ExtractFeatures(File.ReadAllText(readmePath));
+            return features.Length > 0 ? features : "No # Features section was found in README.md.";
+        } catch (Exception ex) { return "Could not read README.md: " + ex.Message; }
+    }
     public static void Write(string path, string text)
     {
         RequireRealDirectory(Path.GetDirectoryName(path));
@@ -75,6 +90,10 @@ public sealed partial class LauncherWindow : Form
     readonly Button play = new Button(), check = new Button();
     readonly Button downloadCoop = new Button(), update = new Button();
     readonly RichTextBox details = new RichTextBox();
+    readonly RadioButton launcherTab = new RadioButton(), featuresTab = new RadioButton();
+    readonly FlowLayoutPanel tabBar = new FlowLayoutPanel();
+    readonly Panel tabContent = new Panel(), featuresPanel = new Panel(), featuresCard = new Panel();
+    readonly RichTextBox featuresText = new RichTextBox();
     readonly TableLayoutPanel layout, versionGroup, coopGroup, saveGroup;
     bool fittingContent, fitQueued;
     readonly BackgroundWorker worker = new BackgroundWorker(), versionWorker = new BackgroundWorker();

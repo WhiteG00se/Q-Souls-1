@@ -24,9 +24,38 @@ public sealed partial class LauncherWindow
         AutoScaleDimensions = new SizeF(96F, 96F); AutoScaleMode = AutoScaleMode.Dpi;
         Font = new Font("Segoe UI", 10);
         boldVersionFont = new Font(Font, FontStyle.Bold);
-        layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(20), ColumnCount = 1, AutoScroll = true };
+        tabBar.Dock = DockStyle.Top; tabBar.AutoSize = true; tabBar.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+        tabBar.WrapContents = false; tabBar.Padding = new Padding(23, 14, 23, 0); tabBar.Margin = Padding.Empty;
+        launcherTab.Text = "Launcher"; featuresTab.Text = "Features";
+        foreach (var tab in new[] { launcherTab, featuresTab }) {
+            tab.Appearance = Appearance.Button; tab.AutoSize = true; tab.TextAlign = ContentAlignment.MiddleCenter;
+            tab.Margin = new Padding(0, 0, 8, 0); tabBar.Controls.Add(tab);
+        }
+        launcherTab.Checked = true;
+        tabContent.Dock = DockStyle.Fill;
+        layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(20, 12, 20, 20), ColumnCount = 1, AutoScroll = true };
         layout.SuspendLayout();
-        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100)); Controls.Add(layout);
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        featuresPanel.Dock = DockStyle.Fill; featuresPanel.Padding = new Padding(23, 15, 23, 20); featuresPanel.Visible = false;
+        featuresCard.Dock = DockStyle.Fill; featuresCard.Padding = new Padding(12);
+        featuresCard.Paint += delegate(object sender, PaintEventArgs e) {
+            using (var border = new Pen(LauncherTheme.Border)) e.Graphics.DrawRectangle(border, 0, 0, featuresCard.Width - 1, featuresCard.Height - 1);
+        };
+        featuresCard.Resize += delegate { featuresCard.Invalidate(); };
+        featuresText.Dock = DockStyle.Fill; featuresText.Multiline = true; featuresText.ReadOnly = true;
+        featuresText.DetectUrls = false; featuresText.BorderStyle = BorderStyle.None;
+        featuresText.ScrollBars = RichTextBoxScrollBars.Vertical;
+        featuresText.Text = LauncherFiles.ReadFeatures(Path.Combine(root, "README.md"));
+        featuresCard.Controls.Add(featuresText); featuresPanel.Controls.Add(featuresCard);
+        tabContent.Controls.Add(layout); tabContent.Controls.Add(featuresPanel);
+        Controls.Add(tabContent); Controls.Add(tabBar);
+        Action switchTab = delegate {
+            bool showFeatures = featuresTab.Checked;
+            layout.Visible = !showFeatures; featuresPanel.Visible = showFeatures;
+            if (!showFeatures) RequestFit();
+        };
+        launcherTab.CheckedChanged += delegate { if (launcherTab.Checked) switchTab(); };
+        featuresTab.CheckedChanged += delegate { if (featuresTab.Checked) switchTab(); };
         versionGroup = CreateSettingsGroup(); coopGroup = CreateSettingsGroup(); saveGroup = CreateSettingsGroup();
         layout.Controls.Add(versionGroup); layout.Controls.Add(coopGroup); layout.Controls.Add(saveGroup);
         var headingRow = new TableLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
@@ -170,7 +199,8 @@ public sealed partial class LauncherWindow
         foreach (var mode in new[] { sl2, co2, custom }) mode.CheckedChanged += delegate(object sender, EventArgs e) { if (((RadioButton)sender).Checked) { UpdateSaveInfo(); QueueSave(); } };
         customExtension.TextChanged += delegate { UpdateSaveInfo(); QueueSave(); };
         LauncherTheme.Apply(this);
-        layout.BackColor = LauncherTheme.Background;
+        tabBar.BackColor = tabContent.BackColor = layout.BackColor = featuresPanel.BackColor = LauncherTheme.Background;
+        featuresCard.BackColor = featuresText.BackColor = LauncherTheme.Surface;
         play.BackColor = LauncherTheme.Accent; play.ForeColor = LauncherTheme.AccentInk;
         customExtensionGroup.BackColor = customExtensionPrefix.BackColor = customEntry.BackColor = LauncherTheme.Input;
         status.ForeColor = LauncherTheme.Ember;
@@ -288,6 +318,7 @@ public sealed partial class LauncherWindow
         fittingContent = true;
         try {
             ApplyScreenBounds(Bounds);
+            if (!layout.Visible) return;
             float scale = DeviceDpi / 96F;
             int toggleGap = sl2.Margin.Right + co2.Margin.Left;
             int inputGap = (int)Math.Round(toggleGap * 2.5);
@@ -315,8 +346,9 @@ public sealed partial class LauncherWindow
                 RowStyle outputRow = layout.RowStyles[layout.GetRow(details)];
                 outputRow.SizeType = SizeType.Absolute; outputRow.Height = hasOutput ? outputHeight + details.Margin.Vertical : 0;
                 layout.AutoScrollMinSize = Size.Empty;
+                tabBar.PerformLayout();
                 layout.PerformLayout();
-                int preferred = layout.Padding.Vertical;
+                int preferred = tabBar.Height + layout.Padding.Vertical;
                 foreach (RowStyle row in layout.RowStyles) preferred += (int)Math.Ceiling(row.Height);
                 int border = Height - ClientSize.Height;
                 ApplyScreenBounds(new Rectangle(Left, Top, Width, preferred + border));

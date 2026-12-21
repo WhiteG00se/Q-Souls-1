@@ -37,6 +37,9 @@ Assert ($updated -ceq $ini.Replace('old', $password)) 'Password update changed u
 Assert ([LauncherFiles]::ReadValue($updated, 'PASSWORD', 'cooppassword', '') -ceq $password) 'Password round trip failed.'
 Assert ([LauncherFiles]::ReadValue($ini.Replace('old', ''), 'PASSWORD', 'cooppassword', 'fallback') -eq '') 'Empty password consumed another line.'
 Assert ([LauncherFiles]::ReadValue($ini, 'SAVE', 'save_file_extension', '') -eq 'sl2') 'Save extension not read.'
+Assert ([LauncherFiles]::ExtractFeatures("# Title`n`n# Features`nLine one`n## Sub`nLine two`n# Next`nIgnored") -ceq ("Line one`r`n## Sub`r`nLine two")) 'Features extraction failed.'
+Assert ([LauncherFiles]::ExtractFeatures("# Title`nNo features here") -eq '') 'Missing Features section returned text.'
+Assert ([LauncherFiles]::ReadFeatures((Join-Path $repository 'README.md')).Contains('Startup intro is skipped')) 'Repository README Features not loaded.'
 $rejected = $false
 try { [void][LauncherFiles]::SetPassword($ini, "bad`nentry") } catch { $rejected = $true }
 Assert $rejected 'Multiline password was accepted.'
@@ -76,6 +79,17 @@ try {
     $localVersion.Text = $originalLocal; $remoteVersion.Text = $originalRemote
     [void]$styleVersions.Invoke($form, @())
     Wait-Settings $form
+    $launcherTab = $form.GetType().GetField('launcherTab', $flags).GetValue($form)
+    $featuresTab = $form.GetType().GetField('featuresTab', $flags).GetValue($form)
+    $featuresPanel = $form.GetType().GetField('featuresPanel', $flags).GetValue($form)
+    $featuresText = $form.GetType().GetField('featuresText', $flags).GetValue($form)
+    $mainLayout = $form.GetType().GetField('layout', $flags).GetValue($form)
+    Assert ($launcherTab.Checked -and -not $featuresTab.Checked -and $mainLayout.Visible -and -not $featuresPanel.Visible) 'Launcher tab should be active by default.'
+    Assert ($featuresText.ReadOnly -and $featuresText.Text.Contains('README.md was not found.')) 'Missing README fallback failed.'
+    $featuresTab.Checked = $true
+    Assert ($featuresPanel.Visible -and -not $mainLayout.Visible) 'Features tab did not switch views.'
+    $launcherTab.Checked = $true
+    Assert ($mainLayout.Visible -and -not $featuresPanel.Visible) 'Launcher tab did not restore main view.'
     $updateButton = $form.GetType().GetField('update', $flags).GetValue($form)
     Assert (-not $updateButton.Enabled) 'Update enabled before a version check.'
     $zipHint = $form.GetType().GetField('zipHint', $flags).GetValue($form)
