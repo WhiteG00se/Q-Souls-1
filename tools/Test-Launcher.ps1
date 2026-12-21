@@ -85,6 +85,26 @@ try {
     $featuresText = $form.GetType().GetField('featuresText', $flags).GetValue($form)
     $mainLayout = $form.GetType().GetField('layout', $flags).GetValue($form)
     Assert ($launcherTab.Checked -and -not $featuresTab.Checked -and $mainLayout.Visible -and -not $featuresPanel.Visible) 'Launcher tab should be active by default.'
+    Assert (-not $form.AutoScroll -and -not $mainLayout.AutoScroll -and -not $featuresPanel.AutoScroll) 'Launcher itself must not be scrollable.'
+    $detailsBox = $form.GetType().GetField('details', $flags).GetValue($form)
+    Assert ($detailsBox.ScrollBars -eq [Windows.Forms.RichTextBoxScrollBars]::Vertical -and $featuresText.ScrollBars -eq [Windows.Forms.RichTextBoxScrollBars]::Vertical) 'Inner text containers must keep vertical scrollbars.'
+    $shouldScroll = $form.GetType().GetMethod('ShouldAutoScrollDetails', $flags)
+    $tryScroll = $form.GetType().GetMethod('TryAutoScrollDetails', $flags)
+    $scrollTimer = $form.GetType().GetField('detailsScrollTimer', $flags).GetValue($form)
+    $lastScrollField = $form.GetType().GetField('lastDetailsScrollUtc', $flags)
+    $pendingField = $form.GetType().GetField('pendingDetailsScroll', $flags)
+    $now = [DateTime]::UtcNow
+    $pendingField.SetValue($form, $true)
+    $lastScrollField.SetValue($form, $now.AddMilliseconds(-500))
+    Assert (-not $shouldScroll.Invoke($form, @($now, $false))) 'Auto-scroll should wait 2s after user scroll.'
+    Assert (-not $shouldScroll.Invoke($form, @($now.AddSeconds(3), $true))) 'Auto-scroll should wait while cursor is inside container.'
+    Assert ($shouldScroll.Invoke($form, @($now.AddSeconds(3), $false))) 'Auto-scroll should trigger after 2s idle with cursor outside.'
+    $lastScrollField.SetValue($form, [DateTime]::UtcNow.AddMilliseconds(-200))
+    [void]$tryScroll.Invoke($form, @())
+    Assert ($scrollTimer.Enabled) 'Auto-scroll timer did not arm after recent scroll.'
+    $lastScrollField.SetValue($form, [DateTime]::UtcNow.AddSeconds(-5))
+    [void]$tryScroll.Invoke($form, @())
+    Assert (-not $pendingField.GetValue($form) -and -not $scrollTimer.Enabled) 'Auto-scroll did not complete when idle and cursor outside.'
     Assert ($featuresText.ReadOnly -and $featuresText.Text.Contains('README.md was not found.')) 'Missing README fallback failed.'
     $featuresTab.Checked = $true
     Assert ($featuresPanel.Visible -and -not $mainLayout.Visible) 'Features tab did not switch views.'
@@ -125,8 +145,12 @@ try {
     [IO.File]::WriteAllText((Join-Path $iniDirectory 'locale\english.json'), '{}')
 } finally { $form.Dispose() }
 [LauncherFiles]::Write($settingsPath, '<LauncherSettings><Seamless>true</Seamless></LauncherSettings>')
+$reportPath = Join-Path $temporary '.local\setup-report.txt'
+[LauncherFiles]::Write($reportPath, 'One-time repair report')
 $form = New-Object LauncherWindow($temporary, $false)
 try {
+    Assert (-not (Test-Path -LiteralPath $reportPath)) 'setup-report.txt was not deleted after loading.'
+    Assert ((($form.GetType().GetField('details', [Reflection.BindingFlags]'Instance,NonPublic').GetValue($form)).Text).Contains('One-time repair report')) 'setup-report.txt was not displayed.'
     Wait-Settings $form
     $panel = $form.Controls[0]
     $coop = $form.GetType().GetField('seamless', [Reflection.BindingFlags]'Instance,NonPublic').GetValue($form)

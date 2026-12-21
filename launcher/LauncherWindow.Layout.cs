@@ -33,7 +33,7 @@ public sealed partial class LauncherWindow
         }
         launcherTab.Checked = true;
         tabContent.Dock = DockStyle.Fill;
-        layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(20, 12, 20, 20), ColumnCount = 1, AutoScroll = true };
+        layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(20, 12, 20, 20), ColumnCount = 1, AutoScroll = false };
         layout.SuspendLayout();
         layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         featuresPanel.Dock = DockStyle.Fill; featuresPanel.Padding = new Padding(23, 15, 23, 20); featuresPanel.Visible = false;
@@ -148,7 +148,17 @@ public sealed partial class LauncherWindow
             layout.SetCellPosition(layout.Controls[i], new TableLayoutPanelCellPosition(0, i));
             layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         }
-        details.TextChanged += delegate { ColorOutput(); RequestFit(); };
+        details.TextChanged += delegate {
+            ColorOutput();
+            pendingDetailsScroll = !String.IsNullOrWhiteSpace(details.Text);
+            if (!pendingDetailsScroll) detailsScrollTimer.Stop();
+            RequestFit();
+            TryAutoScrollDetails();
+        };
+        details.VScroll += delegate { NoteDetailsUserScroll(); };
+        details.MouseWheel += delegate { NoteDetailsUserScroll(); };
+        details.MouseLeave += delegate { TryAutoScrollDetails(); };
+        detailsScrollTimer.Tick += delegate { detailsScrollTimer.Stop(); TryAutoScrollDetails(); };
         layout.Layout += delegate { RequestFit(); };
         ClientSizeChanged += delegate { RequestFit(); };
         DpiChanged += delegate { ConstrainToScreen(); RequestFit(); };
@@ -177,7 +187,10 @@ public sealed partial class LauncherWindow
             if (!worker.IsBusy && details.Text.Length == 0 && (result.SoulsError != null || result.CoopError != null)) details.Text = BulletOutput("Version lookup: " + result.SoulsError + Environment.NewLine + result.CoopError + Environment.NewLine + "The launcher can still be used offline.");
         };
         string previousReport = Path.Combine(root, ".local", "setup-report.txt");
-        if (File.Exists(previousReport)) details.Text = BulletOutput(File.ReadAllText(previousReport));
+        if (File.Exists(previousReport)) {
+            details.Text = BulletOutput(File.ReadAllText(previousReport));
+            try { File.Delete(previousReport); } catch { }
+        }
         RefreshInstallation();
         var settings = new LauncherSettings();
         if (File.Exists(settingsPath)) using (var reader = File.OpenRead(settingsPath)) settings = (LauncherSettings)new XmlSerializer(typeof(LauncherSettings)).Deserialize(reader);
@@ -343,18 +356,21 @@ public sealed partial class LauncherWindow
                     Size measured = TextRenderer.MeasureText(details.Text, details.Font, new Size(textWidth, Int32.MaxValue), TextFormatFlags.WordBreak | TextFormatFlags.TextBoxControl | TextFormatFlags.NoPrefix);
                     outputHeight = Math.Min(measured.Height + (int)(12 * scale), (int)(220 * scale));
                 }
-                RowStyle outputRow = layout.RowStyles[layout.GetRow(details)];
-                outputRow.SizeType = SizeType.Absolute; outputRow.Height = hasOutput ? outputHeight + details.Margin.Vertical : 0;
-                layout.AutoScrollMinSize = Size.Empty;
+                int outputIndex = layout.GetRow(details), groupsHeight = 0;
+                for (int i = 0; i < layout.RowStyles.Count; i++)
+                    if (i != outputIndex) groupsHeight += (int)Math.Ceiling(layout.RowStyles[i].Height);
+                int desiredOutputRow = hasOutput ? outputHeight + details.Margin.Vertical : 0;
+                RowStyle outputRow = layout.RowStyles[outputIndex];
+                outputRow.SizeType = hasOutput ? SizeType.Percent : SizeType.Absolute;
+                outputRow.Height = hasOutput ? 100 : 0;
                 tabBar.PerformLayout();
-                layout.PerformLayout();
-                int preferred = tabBar.Height + layout.Padding.Vertical;
-                foreach (RowStyle row in layout.RowStyles) preferred += (int)Math.Ceiling(row.Height);
+                int preferred = tabBar.Height + layout.Padding.Vertical + groupsHeight + desiredOutputRow;
                 int border = Height - ClientSize.Height;
                 ApplyScreenBounds(new Rectangle(Left, Top, Width, preferred + border));
                 layout.PerformLayout();
                 if (oldWidth == layout.ClientSize.Width) break;
             }
+            TryAutoScrollDetails();
         }
         finally { fittingContent = false; }
     }

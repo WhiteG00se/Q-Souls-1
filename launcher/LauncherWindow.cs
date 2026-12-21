@@ -99,6 +99,11 @@ public sealed partial class LauncherWindow : Form
     readonly BackgroundWorker worker = new BackgroundWorker(), versionWorker = new BackgroundWorker();
     readonly BackgroundWorker saveWorker = new BackgroundWorker();
     readonly System.Windows.Forms.Timer saveTimer = new System.Windows.Forms.Timer { Interval = 250 };
+    readonly System.Windows.Forms.Timer detailsScrollTimer = new System.Windows.Forms.Timer { Interval = 2000 };
+    DateTime lastDetailsScrollUtc = DateTime.MinValue;
+    bool pendingDetailsScroll, autoScrollingDetails;
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
     sealed class SettingsChange { public bool Seamless; public bool ControllerHelper; public string Password; public string SaveMode; public string CustomExtension; public int Revision; }
     SettingsChange saving;
     int saveRevision, savedRevision;
@@ -217,20 +222,48 @@ public sealed partial class LauncherWindow : Form
         details.Text = String.Join(Environment.NewLine, lines);
     }
     void ColorOutput() {
-        details.SelectAll(); details.SelectionColor = LauncherTheme.Ink;
-        int offset = 0;
-        foreach (string line in details.Lines) {
-            string content = line.TrimStart('\u2022', ' ');
-            int symbol = offset + line.Length - content.Length;
-            if (content.StartsWith("\u2705")) {
-                details.Select(symbol, 1); details.SelectionColor = Color.FromArgb(142, 192, 145);
+        autoScrollingDetails = true;
+        try {
+            details.SelectAll(); details.SelectionColor = LauncherTheme.Ink;
+            int offset = 0;
+            foreach (string line in details.Lines) {
+                string content = line.TrimStart('\u2022', ' ');
+                int symbol = offset + line.Length - content.Length;
+                if (content.StartsWith("\u2705")) {
+                    details.Select(symbol, 1); details.SelectionColor = Color.FromArgb(142, 192, 145);
+                }
+                else if (content.StartsWith("\u26A0")) {
+                    details.Select(symbol, content.StartsWith("\u26A0\uFE0F") ? 2 : 1); details.SelectionColor = LauncherTheme.Ember;
+                }
+                offset += line.Length + 1;
             }
-            else if (content.StartsWith("\u26A0")) {
-                details.Select(symbol, content.StartsWith("\u26A0\uFE0F") ? 2 : 1); details.SelectionColor = LauncherTheme.Ember;
-            }
-            offset += line.Length + 1;
+            details.Select(0, 0);
+        } finally { autoScrollingDetails = false; }
+    }
+    void NoteDetailsUserScroll() {
+        if (autoScrollingDetails) return;
+        lastDetailsScrollUtc = DateTime.UtcNow;
+        if (pendingDetailsScroll) { detailsScrollTimer.Stop(); detailsScrollTimer.Interval = 2000; detailsScrollTimer.Start(); }
+    }
+    bool ShouldAutoScrollDetails(DateTime nowUtc, bool cursorInside) {
+        return pendingDetailsScroll && !cursorInside && (nowUtc - lastDetailsScrollUtc).TotalMilliseconds >= 2000;
+    }
+    void TryAutoScrollDetails() {
+        if (!pendingDetailsScroll || IsDisposed || !details.Visible || !details.IsHandleCreated) return;
+        bool cursorInside = details.ClientRectangle.Contains(details.PointToClient(Cursor.Position));
+        if (cursorInside) { detailsScrollTimer.Stop(); return; }
+        double remainingMs = 2000 - (DateTime.UtcNow - lastDetailsScrollUtc).TotalMilliseconds;
+        if (remainingMs > 0) {
+            detailsScrollTimer.Stop();
+            detailsScrollTimer.Interval = Math.Max(50, (int)Math.Ceiling(remainingMs));
+            detailsScrollTimer.Start();
+            return;
         }
-        details.Select(0, 0);
+        pendingDetailsScroll = false;
+        detailsScrollTimer.Stop();
+        autoScrollingDetails = true;
+        try { SendMessage(details.Handle, 0x0115, new IntPtr(7), IntPtr.Zero); }
+        finally { autoScrollingDetails = false; }
     }
     void ShowSaveError(Exception ex) {
         if (ex is InvalidOperationException && ex.Message == PasswordPrompt) {
@@ -257,7 +290,7 @@ public sealed partial class LauncherWindow : Form
         }
     }
     protected override void Dispose(bool disposing) {
-        if (disposing) saveTimer.Dispose();
+        if (disposing) { saveTimer.Dispose(); detailsScrollTimer.Dispose(); }
         base.Dispose(disposing);
         if (disposing && boldVersionFont != null) boldVersionFont.Dispose();
     }
