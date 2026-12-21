@@ -145,6 +145,7 @@ Write-Fixture (Join-Path $fixture.Root 'data/old.txt') 'damaged content'
 $plan = [RepositoryUpdates]::Json().Deserialize([IO.File]::ReadAllText((Join-Path $fixture.Job 'plan.json')), [UpdatePlan])
 $plan.Repair = $true
 Write-Fixture (Join-Path $fixture.Job 'plan.json') ([RepositoryUpdates]::Json().Serialize($plan))
+Write-Fixture (Join-Path $fixture.Job 'repository.zip') 'fixture zip'
 Assert ([RepositoryUpdates]::DamagedFiles($fixture.Root, $fixture.Release).Count -eq 2) 'Damaged-file detection failed.'
 $lock = [IO.File]::Open((Join-Path $fixture.Root '_launch-Q-Souls-1.exe'), [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::Read)
 try { $result = [RepositoryUpdates]::Apply($fixture.Job) } finally { $lock.Dispose() }
@@ -152,6 +153,17 @@ Assert ($result.StartsWith('Repaired Q Souls 1 v0.2')) 'Same-version repair not 
 Assert ([RepositoryUpdates]::DamagedFiles($fixture.Root, $fixture.Release).Count -eq 0) 'Repair left damaged files.'
 Assert (-not (Test-Path -LiteralPath (Join-Path $fixture.Job 'backup/_launch-Q-Souls-1.exe'))) 'Repair replaced an unchanged launcher.'
 Assert ([IO.File]::ReadAllText((Join-Path $fixture.Job 'backup/data/old.txt')) -eq 'damaged content') 'Repair did not back up the overwritten file.'
+Assert (-not (Test-Path -LiteralPath (Join-Path $fixture.Job 'files'))) 'Staged files were not deleted after Apply.'
+Assert (-not (Test-Path -LiteralPath (Join-Path $fixture.Job 'repository.zip'))) 'Downloaded archive was not deleted after Apply.'
+Assert (Test-Path -LiteralPath (Join-Path $fixture.Job 'completed.txt')) 'Completed marker was not written after Apply.'
+$inProgress = Join-Path $fixture.Root '.local/updates/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+Write-Fixture (Join-Path $inProgress 'backup/keep.txt') 'keep'
+$updateLock = [IO.File]::Open((Join-Path $fixture.Root '.local/update.lock'), [IO.FileMode]::OpenOrCreate, [IO.FileAccess]::ReadWrite, [IO.FileShare]::None)
+try { [void][RepositoryUpdates]::CleanupUpdates($fixture.Root) } finally { $updateLock.Dispose() }
+Assert (Test-Path -LiteralPath $fixture.Job) 'CleanupUpdates deleted a job while update.lock was held.'
+Assert (-not [RepositoryUpdates]::CleanupUpdates($fixture.Root)) 'CleanupUpdates reported remaining completed jobs.'
+Assert (-not (Test-Path -LiteralPath $fixture.Job)) 'CleanupUpdates did not delete finished update job directory.'
+Assert (Test-Path -LiteralPath (Join-Path $inProgress 'backup/keep.txt')) 'CleanupUpdates deleted an uncompleted job directory.'
 # Combined setup verification invokes only check-only mode and keeps game/music results.
 $fixture = New-UpdateFixture 'verify-setup'
 $stub = 'param([switch]$CheckOnly, [string]$CoopMode); if (-not $CheckOnly) { throw "Game launch forbidden in fixture" }; Write-Output "Game: fixture installation"; Write-Output "Saved music level: 5/10"'

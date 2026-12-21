@@ -219,7 +219,18 @@ public sealed partial class LauncherWindow
         status.ForeColor = LauncherTheme.Ember;
         QueueSave();
         UpdateSaveInfo(); versionGroup.ResumeLayout(true); coopGroup.ResumeLayout(true); saveGroup.ResumeLayout(true); layout.ResumeLayout(true); ResumeLayout(true);
-        Shown += delegate { FitToContent(); if (onlineChecks) RefreshVersions(); };
+        Shown += delegate {
+            FitToContent();
+            if (onlineChecks) RefreshVersions();
+            System.Threading.ThreadPool.QueueUserWorkItem(delegate {
+                try {
+                    if (RepositoryUpdates.CleanupUpdates(repository)) {
+                        System.Threading.Thread.Sleep(500);
+                        RepositoryUpdates.CleanupUpdates(repository);
+                    }
+                } catch { }
+            });
+        };
     }
     TableLayoutPanel CreateSettingsGroup() {
         var group = new TableLayoutPanel {

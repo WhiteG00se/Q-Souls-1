@@ -370,6 +370,7 @@ public sealed partial class LauncherWindow : Form
             bool restart = damaged.Exists(file => file.Path.Equals("_launch-Q-Souls-1.exe", StringComparison.OrdinalIgnoreCase) || file.Path.Equals("_launch-Q-Souls-1.exe.config", StringComparison.OrdinalIgnoreCase));
             if (restart) return new[] { "repair", job, report.ToString() };
             report.AppendLine(RepositoryUpdates.Apply(job));
+            RepositoryUpdates.CleanupUpdates(root);
             report.AppendLine(RepositoryUpdates.VerifySnapshot(root, release));
             game = ExecuteGame(root, useCoop, true);
             report.AppendLine("Setup check after repair:"); report.AppendLine(game.Item2);

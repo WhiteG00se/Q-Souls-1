@@ -327,7 +327,13 @@ public static class RepositoryUpdates
                     replaced.Add(file);
                 }
                 LauncherFiles.Write(System.IO.Path.Combine(root, ".local", "installed-release.json"), Json().Serialize(plan.Release));
-                return (plan.Repair ? "Repaired Q Souls 1 v" : "Updated Q Souls 1 to v") + plan.Release.Version + ". Previous files are backed up in " + System.IO.Path.Combine(job, "backup");
+                try {
+                    File.WriteAllText(System.IO.Path.Combine(job, "completed.txt"), "ok");
+                    string zip = System.IO.Path.Combine(job, "repository.zip");
+                    if (File.Exists(zip)) File.Delete(zip);
+                    DeleteDirectorySafe(System.IO.Path.Combine(job, "files"));
+                } catch { }
+                return (plan.Repair ? "Repaired Q Souls 1 v" : "Updated Q Souls 1 to v") + plan.Release.Version + ".";
             }
             catch (Exception failure) {
                 var errors = new List<string>();
@@ -343,5 +349,33 @@ public static class RepositoryUpdates
                 throw new IOException("Update failed; previous files were restored. " + failure.Message, failure);
             }
         }
+    }
+    static void DeleteDirectorySafe(string path) {
+        if (!Directory.Exists(path) || (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0) return;
+        foreach (string file in Directory.GetFiles(path)) {
+            if ((File.GetAttributes(file) & FileAttributes.ReparsePoint) != 0) continue;
+            File.Delete(file);
+        }
+        foreach (string dir in Directory.GetDirectories(path)) DeleteDirectorySafe(dir);
+        Directory.Delete(path, false);
+    }
+    public static bool CleanupUpdates(string root) {
+        string updates = System.IO.Path.Combine(root, ".local", "updates");
+        if (!Directory.Exists(updates)) return false;
+        bool remaining = false;
+        try {
+            LauncherFiles.RequireRealDirectory(updates);
+            using (var updateLock = new FileStream(System.IO.Path.Combine(root, ".local", "update.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None)) {
+                foreach (string dir in Directory.GetDirectories(updates)) {
+                    try {
+                        if ((File.GetAttributes(dir) & FileAttributes.ReparsePoint) != 0) continue;
+                        if (!File.Exists(System.IO.Path.Combine(dir, "completed.txt"))) continue;
+                        DeleteDirectorySafe(dir);
+                        if (Directory.Exists(dir)) remaining = true;
+                    } catch { remaining = true; }
+                }
+            }
+        } catch { return false; }
+        return remaining;
     }
 }
