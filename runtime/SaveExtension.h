@@ -1,7 +1,6 @@
-// Route native .sl2 and Seamless .co2 save I/O to the launcher selection.
+// Route non-Seamless .sl2 save I/O to the launcher selection.
 #define SAVE_PATH_CAPACITY 1024
 static wchar_t selectedSaveExtension[121], selectedSaveRoot[SAVE_PATH_CAPACITY];
-static BOOL seamlessSavePaths;
 static HANDLE (WINAPI *saveCreateW)(LPCWSTR, DWORD, DWORD, LPSECURITY_ATTRIBUTES, DWORD, DWORD, HANDLE);
 static HANDLE (WINAPI *saveCreateA)(LPCSTR, DWORD, DWORD, LPSECURITY_ATTRIBUTES, DWORD, DWORD, HANDLE);
 static DWORD (WINAPI *saveAttributesW)(LPCWSTR);
@@ -16,11 +15,11 @@ static int mapSaveW(const wchar_t *path, wchar_t output[SAVE_PATH_CAPACITY])
     const wchar_t *name = path;
     for (const wchar_t *p = path; *p; ++p) if (*p == L'\\' || *p == L'/') name = p + 1;
     const wchar_t *extension = NULL;
-    if (!_wcsicmp(name, L"*.sl2") || (seamlessSavePaths && !_wcsicmp(name, L"*.co2"))) extension = name + 1;
+    if (!_wcsicmp(name, L"*.sl2")) extension = name + 1;
     else if (!_wcsnicmp(name, L"DRAKS", 5)) {
         const wchar_t *p = name + 5;
         while ((*p >= L'0' && *p <= L'9') || *p == L'*' || *p == L'?') ++p;
-        if (p > name + 5 && (!_wcsnicmp(p, L".sl2", 4) || (seamlessSavePaths && !_wcsnicmp(p, L".co2", 4))) && (!p[4] || p[4] == L'.')) extension = p;
+        if (p > name + 5 && !_wcsnicmp(p, L".sl2", 4) && (!p[4] || p[4] == L'.')) extension = p;
     }
     if (!extension) return 0;
     wchar_t absolute[SAVE_PATH_CAPACITY];
@@ -108,8 +107,8 @@ static DWORD initializeSaveExtension(void)
         if (!((c >= L'a' && c <= L'z') || (c >= L'A' && c <= L'Z') || (c >= L'0' && c <= L'9'))) return ERROR_INVALID_PARAMETER;
     }
     wchar_t seamless[2];
-    seamlessSavePaths = GetEnvironmentVariableW(L"QSOULS_SEAMLESS", seamless, 2) == 1 && seamless[0] == L'1';
-    if (!seamlessSavePaths && !_wcsicmp(selectedSaveExtension, L"sl2")) return ERROR_SUCCESS;
+    if ((GetEnvironmentVariableW(L"QSOULS_SEAMLESS", seamless, 2) == 1 && seamless[0] == L'1') ||
+        !_wcsicmp(selectedSaveExtension, L"sl2")) return ERROR_SUCCESS;
     wchar_t root[SAVE_PATH_CAPACITY];
     length = GetEnvironmentVariableW(L"QSOULS_SAVE_ROOT", root, SAVE_PATH_CAPACITY);
     if (!length || length >= SAVE_PATH_CAPACITY) return ERROR_INVALID_PARAMETER;

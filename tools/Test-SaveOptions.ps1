@@ -36,18 +36,18 @@ try {
     Assert ($saved.LauncherSettings.ControllerHelper -eq 'true') 'Latest helper edit was not saved.'
     $sl2 = Field $form 'sl2'; $co2 = Field $form 'co2'; $custom = Field $form 'custom'
     $input = Field $form 'customExtension'; $group = Field $form 'customExtensionGroup'; $info = Field $form 'saveInfo'; $coop = Field $form 'seamless'
-    Assert ($sl2.Checked -and (Extension) -eq 'sl2') 'Default did not stay sl2 despite the co-op package default.'
+    Assert ($sl2.Checked -and (Extension) -ceq 'SL2') 'Default did not stay sl2 despite the co-op package default.'
     Assert (-not $group.Visible) 'Custom input is visible for sl2.'
     Assert ($info.Text -ceq "Vanilla, works with Steam cloud sync.`r`nOnly load modded saves in the modded game and vice versa.") 'sl2 remark differs.'
     $coop.Checked = $false; Wait-Save $form
-    Assert ($sl2.Checked -and (Extension) -eq 'sl2') 'Disabling co-op changed the save extension.'
+    Assert ($sl2.Checked -and (Extension) -ceq 'SL2') 'Disabling co-op changed the save extension.'
     $coop.Checked = $true; Wait-Save $form
     Assert ($sl2.Checked) 'Enabling co-op changed the save extension.'
     $co2.Checked = $true; Wait-Save $form
-    Assert ((Extension) -eq 'co2' -and -not $group.Visible) 'co2 selection not saved.'
+    Assert ((Extension) -ceq 'CO2' -and -not $group.Visible) 'co2 selection not saved.'
     Assert ($info.Text.EndsWith("Default for Seemless Co-op. Doesn't work with Steam cloud sync.")) 'co2 remark differs.'
     $coop.Checked = $false; Wait-Save $form
-    Assert ($co2.Checked -and (Extension) -eq 'co2') 'Co-op toggle changed co2 selection.'
+    Assert ($co2.Checked -and (Extension) -ceq 'CO2') 'Co-op toggle changed co2 selection.'
     $custom.Checked = $true; Wait-Save $form $true
     Assert ($group.Visible -and -not (Field $form 'play').Enabled) 'Empty custom selection did not show input/block Play.'
     $prefix = Field $form 'customExtensionPrefix'
@@ -62,13 +62,13 @@ try {
     Assert ([Math]::Abs($input.ClientSize.Width - $tenChars) -le 2) 'Input is not sized for ten characters.'
     Assert ($custom.BackColor -eq (Field $form 'play').BackColor -and $custom.ForeColor -eq (Field $form 'play').ForeColor) 'Selected toggle does not match Play.'
     $input.Text = 'mySave9'; Wait-Save $form
-    Assert ((Extension) -eq 'mySave9' -and (Field $form 'play').Enabled) 'Custom extension not persisted.'
+    Assert ((Extension) -ceq 'MYSAVE9' -and (Field $form 'play').Enabled) 'Custom extension not persisted.'
     Assert ($info.Text.EndsWith("You better know what you are doing!")) 'Custom remark differs.'
     $input.Text = 'sl2'; Wait-Save $form
     Assert ($info.Text -ceq 'You better know what you are doing!') 'Custom warning changed for a known extension.'
     $input.Text = 'mySave9'; Wait-Save $form
     $input.Text = '../bad'; Wait-Save $form $true
-    Assert ((Extension) -eq 'mySave9') 'Invalid custom value changed the active save setting.'
+    Assert ((Extension) -ceq 'MYSAVE9') 'Invalid custom value changed the active save setting.'
     $input.Text = 'mySave9'; Wait-Save $form
 } finally { $form.Dispose() }
 $form = New-Object LauncherWindow($temporary, $false)
@@ -78,9 +78,9 @@ try {
     Assert ((Field $form 'custom').Checked -and (Field $form 'customExtension').Text -eq 'mySave9') 'Custom choice lost after reopening.'
     Assert (-not (Field $form 'seamless').Checked) 'Co-op choice was altered by save mode.'
     (Field $form 'seamless').Checked = $true; Wait-Save $form
-    Assert ((Field $form 'custom').Checked -and (Extension) -eq 'mySave9') 'Enabling co-op changed custom extension.'
+    Assert ((Field $form 'custom').Checked -and (Extension) -ceq 'MYSAVE9') 'Enabling co-op changed custom extension.'
     (Field $form 'controllerHelper').Checked = $false
     (Field $form 'sl2').Checked = $true; Wait-Save $form
-    Assert ((Extension) -eq 'sl2' -and -not (Field $form 'customExtensionGroup').Visible) 'Returning to sl2 failed.'
+    Assert ((Extension) -ceq 'SL2' -and -not (Field $form 'customExtensionGroup').Visible) 'Returning to sl2 failed.'
 } finally { $form.Dispose() }
 Write-Output 'PASS: sl2 default, independent co-op toggle, sl2/co2/custom remarks, fixed dot, conditional input, autosave, invalid input blocking, and persistence across reopening. Fixture files only; no game launched.'

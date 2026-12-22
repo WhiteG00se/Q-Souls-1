@@ -84,8 +84,8 @@ try {
     if ($useSeamless) {
         $ini = Get-Content -LiteralPath (Join-Path $optionalRoot 'SeamlessCoop\ds1sc_settings.ini') -Raw
         $extensionMatch = [regex]::Match($ini, '(?im)^[ \t]*save_file_extension[ \t]*=[ \t]*([a-z0-9]{1,120})[ \t]*\r?$')
-        if (-not $extensionMatch.Success -or $extensionMatch.Groups[1].Value -cne $SaveExtension) {
-            if ($CheckOnly) { Write-Host "Seamless save extension needs to be saved as .$SaveExtension in the launcher." }
+        if (-not $extensionMatch.Success -or $extensionMatch.Groups[1].Value -cne $SaveExtension.ToUpperInvariant()) {
+            if ($CheckOnly) { Write-Host "Seamless save extension needs to be saved as .$($SaveExtension.ToUpperInvariant()) in the launcher." }
             else { throw 'Save the selected extension in the launcher before playing.' }
         }
     }

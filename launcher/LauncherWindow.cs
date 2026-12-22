@@ -36,7 +36,7 @@ public static class LauncherFiles
         Match section = Regex.Match(text, @"(?ims)^\s*\[SAVE\][^\r\n]*\r?\n(?<body>.*?)(?=^\s*\[|\z)");
         if (!section.Success || !Regex.IsMatch(section.Groups["body"].Value, @"(?im)^[ \t]*save_file_extension[ \t]*=")) throw new InvalidOperationException("The Seamless settings are missing save_file_extension in [SAVE].");
         Group body = section.Groups["body"];
-        string updated = Regex.Replace(body.Value, @"(?im)^([ \t]*save_file_extension[ \t]*=[ \t]*)[^\r\n]*", m => m.Groups[1].Value + extension);
+        string updated = Regex.Replace(body.Value, @"(?im)^([ \t]*save_file_extension[ \t]*=[ \t]*)[^\r\n]*", m => m.Groups[1].Value + extension.ToUpperInvariant());
         return text.Substring(0, body.Index) + updated + text.Substring(body.Index + body.Length);
     }
     public static void RequireRealDirectory(string path)
