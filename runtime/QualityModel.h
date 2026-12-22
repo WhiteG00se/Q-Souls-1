@@ -2,7 +2,7 @@
 #include <stddef.h>
 // Persistent quality controls; clamp at either end of each list.
 static const unsigned qualityDefaultFps=60, qualityDefaultFov=48, qualityDefaultDistance=100;
-static const unsigned qualityFpsLimits[]={30,60,120,240};
+static const unsigned qualityFpsLimits[]={30,60,120};
 static const unsigned qualityFovDegrees[]={40,44,48,52,56,60,64,68};
 static const unsigned qualityDistances[]={50,60,70,80,90,100,110,120,130,140,150,160,170,180,190,200,225,250,275,300};
 template<size_t N> static inline unsigned qualityNext(const unsigned (&values)[N],unsigned current,int direction,unsigned fallback)

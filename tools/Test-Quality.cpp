@@ -104,7 +104,7 @@ int wmain(int argc, wchar_t **argv)
     CHECK(clock.sample(1600,900,120)==1600 && clock.sample(2200,900,120)==2800,"120 transition continuous");
     CHECK(clock.sample(2200,900,30)==2800 && clock.sample(2800,900,30)==3100,"30 transition continuous");
     CHECK(clock.sample(3000,2900,240)==3000,"game clock reset reanchors");
-    CHECK(qualityDefaultFps==60 && !qualityValidFps(999),"default and invalid saved value");
+    CHECK(qualityDefaultFps==60 && !qualityValidFps(240) && !qualityValidFps(999),"default and invalid saved value");
     CreateDirectoryW(argv[2], nullptr);
     CHECK(swprintf(settingsPath,MAX_PATH,L"%ls\\quality.ini",argv[2])>0,"fixture settings path");
     CHECK(GetPrivateProfileIntW(L"Quality",L"FPSLimit",qualityDefaultFps,settingsPath)==60,"fresh FPS setting defaults to 60");
@@ -134,15 +134,15 @@ int wmain(int argc, wchar_t **argv)
     tick(1040,4); CHECK(g_target_fps.load()==60,"held button respects repeat delay");
     tick(1400,4); CHECK(g_target_fps.load()==30,"held left repeats after delay");
     tick(1600,4); CHECK(g_target_fps.load()==30,"minimum stays 30");
-    for (unsigned fps : {60u,120u,240u}) {
+    for (unsigned fps : {60u,120u}) {
         tick(1700+fps,0); tick(1710+fps,8);
         CHECK(g_target_fps.load()==fps && GetPrivateProfileIntW(L"Quality",L"FPSLimit",0,settingsPath)==fps,"right increases and persists cap");
     }
-    tick(2100,0); tick(2110,8); CHECK(g_target_fps.load()==240,"maximum stays 240");
-    tick(2120,0); tick(2130,4,true,true,false); CHECK(g_target_fps.load()==240,"unfocused panel ignores buttons");
+    tick(2100,0); tick(2110,8); CHECK(g_target_fps.load()==120,"maximum stays 120");
+    tick(2120,0); tick(2130,4,true,true,false); CHECK(g_target_fps.load()==120,"unfocused panel ignores buttons");
     wchar_t saved[MAX_PATH]; wcscpy(saved,settingsPath);
     swprintf(settingsPath,MAX_PATH,L"%ls\\missing\\quality.ini",argv[2]); tick(2140,0); tick(2150,4);
-    CHECK(saveFailed && g_target_fps.load()==240 && qualityText(text,sizeof(text)) && strstr(text,"Could not save"),"failed save leaves active cap and shows error"); wcscpy(settingsPath,saved);
+    CHECK(saveFailed && g_target_fps.load()==120 && qualityText(text,sizeof(text)) && strstr(text,"Could not save"),"failed save leaves active cap and shows error"); wcscpy(settingsPath,saved);
     tick(2151,0); tick(2152,2);
     CHECK(selectedRow==1 && qualityText(text,sizeof(text)) && strstr(text,"> FOV (Y axis) < 48\xB0 (default) >"),"down selects FOV");
     tick(2153,0); tick(2154,8);
