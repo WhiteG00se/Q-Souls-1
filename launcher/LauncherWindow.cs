@@ -93,7 +93,7 @@ public sealed partial class LauncherWindow : Form
     readonly RadioButton launcherTab = new RadioButton(), featuresTab = new RadioButton();
     readonly FlowLayoutPanel tabBar = new FlowLayoutPanel();
     readonly Panel tabContent = new Panel(), featuresPanel = new Panel(), featuresCard = new Panel();
-    readonly Panel featuresText = new Panel();
+    readonly RichTextBox featuresText = new RichTextBox();
     readonly TableLayoutPanel layout, versionGroup, coopGroup, saveGroup;
     bool fittingContent, fitQueued;
     readonly BackgroundWorker worker = new BackgroundWorker(), versionWorker = new BackgroundWorker();

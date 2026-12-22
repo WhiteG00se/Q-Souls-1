@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Drawing;
@@ -9,38 +10,73 @@ using System.Xml.Serialization;
 
 public sealed partial class LauncherWindow
 {
-    TableLayoutPanel FeatureList(string markdown)
+    List<Tuple<int, int, string>> FormatFeatures(string markdown)
     {
-        var list = new TableLayoutPanel { Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 2 };
-        list.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-        list.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        featuresText.Clear();
         var links = new Regex(@"\[([^\]]+)\]\(([^)]+)\)");
-        list.SuspendLayout();
+        var targets = new List<Tuple<int, int, string>>();
         foreach (string line in markdown.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)) {
-            int row = list.RowCount++;
-            bool bullet = Regex.IsMatch(line, @"^[-*+] +");
-            if (bullet) list.Controls.Add(new Label { AutoSize = true, Text = "\u2022" }, 0, row);
-            string body = bullet ? line.Substring(2).TrimStart() : line;
-            var label = new LinkLabel { AutoSize = true, Dock = DockStyle.Fill, UseMnemonic = false,
-                Margin = new Padding(3, 0, 3, 6), LinkColor = LauncherTheme.Ember, ActiveLinkColor = LauncherTheme.AccentInk };
-            label.Links.Clear();
-            label.Text = links.Replace(body, "$1");
+            if (featuresText.TextLength > 0) featuresText.AppendText("\n");
+            int start = featuresText.TextLength;
+            string body = Regex.Replace(line, @"^[-*+] +", "\u2022  ");
+            featuresText.AppendText(links.Replace(body, "$1"));
             int removed = 0;
             foreach (Match match in links.Matches(body)) {
+                int index = start + match.Index - removed;
                 int length = match.Groups[1].Length;
-                label.Links.Add(match.Index - removed, length, match.Groups[2].Value);
+                targets.Add(Tuple.Create(index, index + length, match.Groups[2].Value));
+                featuresText.Select(index, length);
+                featuresText.SelectionColor = LauncherTheme.Ember;
+                using (var underline = new Font(featuresText.Font, FontStyle.Underline))
+                    featuresText.SelectionFont = underline;
                 removed += match.Length - length;
             }
-            label.LinkClicked += OpenFeatureLink;
-            list.Controls.Add(label, 1, row);
+            featuresText.Select(featuresText.TextLength, 0);
+            featuresText.SelectionColor = featuresText.ForeColor;
+            featuresText.SelectionFont = featuresText.Font;
         }
-        list.ResumeLayout();
-        return list;
+        featuresText.Select(0, 0);
+        featuresText.ScrollToCaret();
+        return targets;
     }
 
-    void OpenFeatureLink(object sender, LinkLabelLinkClickedEventArgs e)
+    void WireFeatureLinks(List<Tuple<int, int, string>> targets)
     {
-        string target = (string)e.Link.LinkData;
+        Func<Point, string> linkAt = delegate(Point point) {
+            int index = featuresText.GetCharIndexFromPosition(point);
+            foreach (var target in targets) {
+                if (index < target.Item1 || index >= target.Item2) continue;
+                Point start = featuresText.GetPositionFromCharIndex(index);
+                Point end = featuresText.GetPositionFromCharIndex(index + 1);
+                int right = start.Y == end.Y && end.X > start.X ? end.X : start.X +
+                    TextRenderer.MeasureText(featuresText.Text.Substring(index, 1), featuresText.Font,
+                        Size.Empty, TextFormatFlags.NoPadding).Width;
+                if (point.Y >= start.Y && point.Y < start.Y + featuresText.Font.Height &&
+                    point.X >= start.X && point.X < right) return target.Item3;
+            }
+            return null;
+        };
+        featuresText.MouseMove += delegate(object sender, MouseEventArgs e) {
+            featuresText.Cursor = e.Button == MouseButtons.None && linkAt(e.Location) != null ? Cursors.Hand : Cursors.IBeam;
+        };
+        Point press = Point.Empty;
+        string pressedTarget = null;
+        featuresText.MouseDown += delegate(object sender, MouseEventArgs e) {
+            press = e.Location;
+            pressedTarget = e.Button == MouseButtons.Left ? linkAt(press) : null;
+        };
+        featuresText.MouseUp += delegate(object sender, MouseEventArgs e) {
+            if (e.Button != MouseButtons.Left || pressedTarget == null || featuresText.SelectionLength != 0) return;
+            Size drag = SystemInformation.DragSize;
+            var clickArea = new Rectangle(press.X - drag.Width / 2, press.Y - drag.Height / 2, drag.Width, drag.Height);
+            if (clickArea.Contains(e.Location) && pressedTarget == linkAt(e.Location)) OpenFeatureLink(pressedTarget);
+            pressedTarget = null;
+        };
+        featuresText.MouseLeave += delegate { featuresText.Cursor = Cursors.IBeam; };
+    }
+
+    void OpenFeatureLink(string target)
+    {
         try {
             Uri url;
             if (Uri.TryCreate(target, UriKind.Absolute, out url) && (url.Scheme == "https" || url.Scheme == "http")) {
@@ -90,8 +126,8 @@ public sealed partial class LauncherWindow
             using (var border = new Pen(LauncherTheme.Border)) e.Graphics.DrawRectangle(border, 0, 0, featuresCard.Width - 1, featuresCard.Height - 1);
         };
         featuresCard.Resize += delegate { featuresCard.Invalidate(); };
-        featuresText.Dock = DockStyle.Fill; featuresText.AutoScroll = true;
-        featuresText.Controls.Add(FeatureList(LauncherFiles.ReadFeatures(Path.Combine(root, "README.md"))));
+        featuresText.Dock = DockStyle.Fill; featuresText.ReadOnly = true; featuresText.DetectUrls = false;
+        featuresText.BorderStyle = BorderStyle.None; featuresText.ScrollBars = RichTextBoxScrollBars.Vertical;
         featuresCard.Controls.Add(featuresText); featuresPanel.Controls.Add(featuresCard);
         tabContent.Controls.Add(layout); tabContent.Controls.Add(featuresPanel);
         Controls.Add(tabContent); Controls.Add(tabBar);
@@ -260,6 +296,7 @@ public sealed partial class LauncherWindow
         LauncherTheme.Apply(this);
         tabBar.BackColor = tabContent.BackColor = layout.BackColor = featuresPanel.BackColor = LauncherTheme.Background;
         featuresCard.BackColor = featuresText.BackColor = LauncherTheme.Surface;
+        WireFeatureLinks(FormatFeatures(LauncherFiles.ReadFeatures(Path.Combine(root, "README.md"))));
         play.BackColor = LauncherTheme.Accent; play.ForeColor = LauncherTheme.AccentInk;
         customExtensionGroup.BackColor = customExtensionPrefix.BackColor = customEntry.BackColor = LauncherTheme.Input;
         status.ForeColor = LauncherTheme.Ember;
