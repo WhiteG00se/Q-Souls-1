@@ -9,6 +9,7 @@
 #include "TitleOverlay.h"
 #include "ControllerHelper.h"
 #include "IntroSkip.h"
+#include "FallDamage.h"
 #include "QualitySettings.h"
 #include "RuntimeStartup.h"
 #include "TitleMusic.h"
@@ -169,6 +170,11 @@ __declspec(dllexport) DWORD WINAPI InitializeQSouls(void *unused)
     if (respecError) return respecError;
     DWORD musicError = installTitleMusicHooks();
     if (musicError) return musicError;
+    DWORD fallError = minimizeFallDamage();
+    if (fallError) {
+        logMessage("Fall damage initialization failed.");
+        return fallError;
+    }
     DWORD introError = skipIntro();
     if (introError) {
         logMessage("Intro skip initialization failed.");
