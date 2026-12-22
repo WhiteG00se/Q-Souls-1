@@ -3,11 +3,59 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
+using System.Text.RegularExpressions;
 using System.Windows.Forms;
 using System.Xml.Serialization;
 
 public sealed partial class LauncherWindow
 {
+    TableLayoutPanel FeatureList(string markdown)
+    {
+        var list = new TableLayoutPanel { Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 2 };
+        list.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        list.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        var links = new Regex(@"\[([^\]]+)\]\(([^)]+)\)");
+        list.SuspendLayout();
+        foreach (string line in markdown.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)) {
+            int row = list.RowCount++;
+            bool bullet = Regex.IsMatch(line, @"^[-*+] +");
+            if (bullet) list.Controls.Add(new Label { AutoSize = true, Text = "\u2022" }, 0, row);
+            string body = bullet ? line.Substring(2).TrimStart() : line;
+            var label = new LinkLabel { AutoSize = true, Dock = DockStyle.Fill, UseMnemonic = false,
+                Margin = new Padding(3, 0, 3, 6), LinkColor = LauncherTheme.Ember, ActiveLinkColor = LauncherTheme.AccentInk };
+            label.Links.Clear();
+            label.Text = links.Replace(body, "$1");
+            int removed = 0;
+            foreach (Match match in links.Matches(body)) {
+                int length = match.Groups[1].Length;
+                label.Links.Add(match.Index - removed, length, match.Groups[2].Value);
+                removed += match.Length - length;
+            }
+            label.LinkClicked += OpenFeatureLink;
+            list.Controls.Add(label, 1, row);
+        }
+        list.ResumeLayout();
+        return list;
+    }
+
+    void OpenFeatureLink(object sender, LinkLabelLinkClickedEventArgs e)
+    {
+        string target = (string)e.Link.LinkData;
+        try {
+            Uri url;
+            if (Uri.TryCreate(target, UriKind.Absolute, out url) && (url.Scheme == "https" || url.Scheme == "http")) {
+                Process.Start(url.AbsoluteUri);
+                return;
+            }
+            if (Path.IsPathRooted(target) || target.Contains(":")) throw new IOException("Unsupported link.");
+            string root = Path.GetFullPath(repository).TrimEnd('\\') + "\\";
+            string file = Path.GetFullPath(Path.Combine(root, target));
+            if (!file.StartsWith(root, StringComparison.OrdinalIgnoreCase) || !File.Exists(file))
+                throw new IOException("Linked file was not found in the repository.");
+            Process.Start(Path.Combine(Environment.SystemDirectory, "notepad.exe"), "\"" + file + "\"");
+        } catch (Exception ex) { LauncherTheme.ShowMessage(ex.Message, "Cannot open link"); }
+    }
+
     public LauncherWindow(string root) : this(root, true) { }
     public LauncherWindow(string root, bool checkVersions)
     {
@@ -42,10 +90,8 @@ public sealed partial class LauncherWindow
             using (var border = new Pen(LauncherTheme.Border)) e.Graphics.DrawRectangle(border, 0, 0, featuresCard.Width - 1, featuresCard.Height - 1);
         };
         featuresCard.Resize += delegate { featuresCard.Invalidate(); };
-        featuresText.Dock = DockStyle.Fill; featuresText.Multiline = true; featuresText.ReadOnly = true;
-        featuresText.DetectUrls = false; featuresText.BorderStyle = BorderStyle.None;
-        featuresText.ScrollBars = RichTextBoxScrollBars.Vertical;
-        featuresText.Text = LauncherFiles.ReadFeatures(Path.Combine(root, "README.md"));
+        featuresText.Dock = DockStyle.Fill; featuresText.AutoScroll = true;
+        featuresText.Controls.Add(FeatureList(LauncherFiles.ReadFeatures(Path.Combine(root, "README.md"))));
         featuresCard.Controls.Add(featuresText); featuresPanel.Controls.Add(featuresCard);
         tabContent.Controls.Add(layout); tabContent.Controls.Add(featuresPanel);
         Controls.Add(tabContent); Controls.Add(tabBar);

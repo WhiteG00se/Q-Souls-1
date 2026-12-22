@@ -87,7 +87,7 @@ try {
     Assert ($launcherTab.Checked -and -not $featuresTab.Checked -and $mainLayout.Visible -and -not $featuresPanel.Visible) 'Launcher tab should be active by default.'
     Assert (-not $form.AutoScroll -and -not $mainLayout.AutoScroll -and -not $featuresPanel.AutoScroll) 'Launcher itself must not be scrollable.'
     $detailsBox = $form.GetType().GetField('details', $flags).GetValue($form)
-    Assert ($detailsBox.ScrollBars -eq [Windows.Forms.RichTextBoxScrollBars]::Vertical -and $featuresText.ScrollBars -eq [Windows.Forms.RichTextBoxScrollBars]::Vertical) 'Inner text containers must keep vertical scrollbars.'
+    Assert ($detailsBox.ScrollBars -eq [Windows.Forms.RichTextBoxScrollBars]::Vertical -and $featuresText.AutoScroll) 'Inner text containers must keep vertical scrollbars.'
     $shouldScroll = $form.GetType().GetMethod('ShouldAutoScrollDetails', $flags)
     $tryScroll = $form.GetType().GetMethod('TryAutoScrollDetails', $flags)
     $scrollTimer = $form.GetType().GetField('detailsScrollTimer', $flags).GetValue($form)
@@ -105,8 +105,16 @@ try {
     $lastScrollField.SetValue($form, [DateTime]::UtcNow.AddSeconds(-5))
     [void]$tryScroll.Invoke($form, @())
     Assert (-not $pendingField.GetValue($form) -and -not $scrollTimer.Enabled) 'Auto-scroll did not complete when idle and cursor outside.'
-    Assert ($featuresText.ReadOnly -and $featuresText.Text.Contains('README.md was not found.')) 'Missing README fallback failed.'
+    Assert ($featuresText.Controls[0].GetControlFromPosition(1, 0).Text.Contains('README.md was not found.')) 'Missing README fallback failed.'
     $featuresTab.Checked = $true
+    $sample = '- Fixes: [Project](https://example.org), [MIT license](third_party/LICENSE).'
+    $list = $form.GetType().GetMethod('FeatureList', $flags).Invoke($form, @($sample))
+    $label = $list.GetControlFromPosition(1, 0)
+    Assert ($list.GetControlFromPosition(0, 0).Text -eq [char]0x2022) 'Missing round bullet.'
+    Assert ($label.Text -ceq 'Fixes: Project, MIT license.' -and $label.Links.Count -eq 2) 'Link formatting failed.'
+    Assert ($label.Links[0].LinkData -eq 'https://example.org' -and $label.Links[1].LinkData -eq 'third_party/LICENSE') 'Link targets changed.'
+    Assert ($label.Text.Substring($label.Links[1].Start, $label.Links[1].Length) -ceq 'MIT license') 'Incorrect link range.'
+    $list.Dispose()
     Assert ($featuresPanel.Visible -and -not $mainLayout.Visible) 'Features tab did not switch views.'
     $launcherTab.Checked = $true
     Assert ($mainLayout.Visible -and -not $featuresPanel.Visible) 'Launcher tab did not restore main view.'
