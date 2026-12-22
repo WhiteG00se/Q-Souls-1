@@ -7,7 +7,7 @@ $temporary = Join-Path 'D:\AI\Temp\Q-Souls-1\starting-classes' ([Guid]::NewGuid(
 $source = Join-Path $GamePath 'param\GameParam\GameParam.parambnd.dcx'
 if (-not (Test-Path -LiteralPath $source)) { throw "Missing game component: $source. Provide the correct path or install the game." }
 $originalHash = (Get-FileHash -LiteralPath $source).Hash
-Add-Type -Path (Join-Path $repository 'launcher\StartingClasses.cs')
+Add-Type -Path @((Join-Path $repository 'launcher\StartingClasses.cs'), (Join-Path $repository 'launcher\GameplayParams.cs'))
 $original = [IO.File]::ReadAllBytes($source)
 $before = [StartingClasses]::Unpack($original)
 $packed = [StartingClasses]::Patch($original)
@@ -79,7 +79,7 @@ if (Test-Path -LiteralPath $runtime) { throw 'Check-only mode created runtime fi
 Initialize-StartingClasses -GamePath $GamePath -RuntimeRoot $runtime
 Initialize-StartingClasses -GamePath $GamePath -RuntimeRoot $runtime
 $generated = Join-Path $runtime 'param\GameParam\GameParam.parambnd.dcx'
-if ([Convert]::ToBase64String([IO.File]::ReadAllBytes($generated)) -ne [Convert]::ToBase64String($packed)) {
+if ([Convert]::ToBase64String([IO.File]::ReadAllBytes($generated)) -ne [Convert]::ToBase64String([GameplayParams]::Patch($packed))) {
     throw 'Generated override differs from verified archive.'
 }
 $legacy = Join-Path $temporary 'legacy'

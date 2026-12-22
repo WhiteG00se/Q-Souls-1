@@ -20,8 +20,10 @@ function Initialize-StartingClasses {
     if (-not (Test-Path -LiteralPath $source -PathType Leaf)) {
         throw "Missing game component: $source. Install the game or provide the correct path."
     }
-    if (-not ('StartingClasses' -as [type])) { Add-Type -Path (Join-Path $PSScriptRoot 'StartingClasses.cs') }
-    $patched = [StartingClasses]::Patch([IO.File]::ReadAllBytes($source))
+    if (-not ('GameplayParams' -as [type])) {
+        Add-Type -Path @((Join-Path $PSScriptRoot 'StartingClasses.cs'), (Join-Path $PSScriptRoot 'GameplayParams.cs'))
+    }
+    $patched = [GameplayParams]::Patch([StartingClasses]::Patch([IO.File]::ReadAllBytes($source)))
     if ($ValidateOnly) { return }
     New-Item -ItemType Directory -Path $root -Force | Out-Null
     $paramRoot = Join-Path $root 'param'
