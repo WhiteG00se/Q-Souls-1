@@ -107,6 +107,8 @@ try {
     Assert (-not $pendingField.GetValue($form) -and -not $scrollTimer.Enabled) 'Auto-scroll did not complete when idle and cursor outside.'
     Assert ($featuresText.ReadOnly -and $featuresText.Text.Contains('README.md was not found.')) 'Missing README fallback failed.'
     $featuresTab.Checked = $true
+    [void]$form.GetType().GetMethod('FormatFeatures', $flags).Invoke($form, @("- Parent`n  - Child"))
+    Assert ($featuresText.Text -ceq "$([char]0x2022)  Parent`n    $([char]0x2022)  Child") 'Nested bullet formatting failed.'
     $sample = '- Fixes: [Project](https://example.org), [MIT license](third_party/LICENSE).'
     $links = $form.GetType().GetMethod('FormatFeatures', $flags).Invoke($form, @($sample))
     $expected = ([string][char]0x2022) + '  Fixes: Project, MIT license.'

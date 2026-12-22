@@ -14,7 +14,11 @@
 - All starting classes: SL 1, Vitality 12, every other stat 10
 - Level Up & Respec at every bonfire in the level up screen
 - Heal, Great Heal and Great Heal Excerpt also heal allies within 40 m for the same amount; Soothing & Bountiful Sunlight reach 60 m
-- Reworked blocking: weapons and shields use four classes with 70/85/88/91% physical block; 40/50/60/70 stability, rising to 44/55/66/77 with upgrades
+- Reworked blocking (physical block, stability from +0 to max upgrade):
+  - 70%, 40–44: Catalysts, talismans, pyromancy flames, Skull Lantern
+  - 85%, 50–55: Daggers, straight swords, curved swords, katanas, axes, whips, small shields
+  - 88%, 60–66: Greatswords, curved greatswords, thrusting swords, hammers, spears, halberds, scythes, Dark Hand, medium shields
+  - 91%, 70–77: Ultra greatswords, greataxes, great hammers, greatshields
 - Start menu opens with Equipment selected
 - Travel to Cursed Arena from Firelink Shrine
 - Bonfire Q Souls menu to change: FPS Cap, FOV (Y axis) and Camera Distance

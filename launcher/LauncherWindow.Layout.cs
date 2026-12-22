@@ -18,7 +18,7 @@ public sealed partial class LauncherWindow
         foreach (string line in markdown.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)) {
             if (featuresText.TextLength > 0) featuresText.AppendText("\n");
             int start = featuresText.TextLength;
-            string body = Regex.Replace(line, @"^[-*+] +", "\u2022  ");
+            string body = Regex.Replace(line, @"^( *)[-*+] +", "$1$1\u2022  ");
             featuresText.AppendText(links.Replace(body, "$1"));
             int removed = 0;
             foreach (Match match in links.Matches(body)) {
