@@ -81,7 +81,7 @@ static HRESULT pixels(IDXGISwapChain *chain, ID3D11Device *device,
         }
     }
     *result = {0, desc.Width, 0, desc.Height, 0, 0, desc.Width, 0};
-    UINT font=layout(desc.Width,desc.Height).font;
+    UINT font=layout(desc.Width,desc.Height,true).font;
     UINT headingBottom=(desc.Height-font*22)/2+font*3;
     for (UINT y = 0; y < desc.Height; ++y) {
         BYTE *row = (BYTE *)map.pData + y * map.RowPitch;
@@ -106,7 +106,7 @@ int wmain(int argc, wchar_t **argv)
 {
     CHECK(argc == 3, "arguments: repository, temporary fixture directory");
 
-    CHECK(readVersion(argv[1]) == ERROR_SUCCESS && !strncmp(label, "Q Souls 1 v ", 12), "repo VERSION.txt label");
+    CHECK(readVersion(argv[1]) == ERROR_SUCCESS && !strncmp(label, "Q SOULS 1   v", 13), "repo VERSION.txt label");
     CreateDirectoryW(argv[2], nullptr);
     CHECK(readVersion(argv[2]) == ERROR_FILE_NOT_FOUND, "missing version rejected");
     const char *invalid[] = {"", " ", ".1", "1.", "1..2", "v0.1", "1\n2", "1/2", "1.2-beta"};
@@ -119,7 +119,7 @@ int wmain(int argc, wchar_t **argv)
     char longVersion[64]; memset(longVersion, '1', sizeof(longVersion));
     CHECK(fixture(argv[2], longVersion, sizeof(longVersion)) && readVersion(argv[2]) == ERROR_INVALID_DATA, "oversize version rejected");
     CHECK(fixture(argv[2], " \t12.34.5\r\n", 11) && readVersion(argv[2]) == ERROR_SUCCESS &&
-          !strcmp(label, "Q Souls 1 v 12.34.5"), "trim whitespace and load changed version");
+          !strcmp(label, "Q SOULS 1   v12.34.5"), "trim whitespace and load changed version");
 
     // The production initializer only patches the installed game's validated
     // call site. Initialize graphics dependencies here without touching any API.
@@ -154,8 +154,8 @@ int wmain(int argc, wchar_t **argv)
     CHECK(SUCCEEDED(pixels(chain.p, device.p, context.p, &before)) && !before.count, "test-only Present does not draw");
     CHECK(SUCCEEDED(testFrame(chain.p, 0, 0)), "title Present");
     Pixels full;
-    CHECK(SUCCEEDED(pixels(chain.p, device.p, context.p, &full)) && full.count > 100, "independent title label has visible pixels");
-    CHECK(full.minX > 1600 && full.maxX < 1900 && full.maxX > 1880 && full.minY >= 84 && full.minY < 105 && full.maxY < 125, "top-right full-HD placement");
+    CHECK(SUCCEEDED(pixels(chain.p, device.p, context.p, &full)) && full.goldCount > 100, "gold title label has visible pixels");
+    CHECK(full.minX > 1450 && full.maxX < 1900 && full.maxX > 1880 && full.minY >= 84 && full.minY < 105 && full.maxY < 125, "top-right full-HD placement");
 
     // Sentinel state: the overlay must restore even bindings it never uses.
     D3D11_TEXTURE2D_DESC sentinelDesc = {};
@@ -241,7 +241,7 @@ int wmain(int argc, wchar_t **argv)
     CHECK(SUCCEEDED(clear(chain.p, device.p, context.p)) && SUCCEEDED(renderer.draw(chain.p)), "draw after resize");
     Pixels small;
     CHECK(SUCCEEDED(pixels(chain.p, device.p, context.p, &small)) && small.count > 50, "resized label visible");
-    CHECK(small.minX > 1050 && small.maxX > 1250 && small.maxX < 1275 && small.minY >= 56 && small.maxY < 85, "top-right 720p placement");
+    CHECK(small.minX > 960 && small.maxX > 1250 && small.maxX < 1275 && small.minY >= 56 && small.maxY < 85, "top-right 720p placement");
     CHECK(full.maxY - full.minY > small.maxY - small.minY, "font scales with resolution");
     CHECK(SUCCEEDED(chain->ResizeBuffers(1, 2560, 1080, DXGI_FORMAT_UNKNOWN, 0)), "ultrawide resize");
     CHECK(SUCCEEDED(clear(chain.p, device.p, context.p)) && SUCCEEDED(renderer.draw(chain.p)), "ultrawide draw");
@@ -268,7 +268,7 @@ int wmain(int argc, wchar_t **argv)
         Pixels scaled;
         CHECK(SUCCEEDED(pixels(chain.p, device.p, context.p, &scaled)) && scaled.count > 100, "scaled label visible");
         CHECK(fabsf(((float)scaled.maxX - screen.left) / screen.scale - (float)full.maxX) <= 2 &&
-              fabsf(((float)scaled.minY - screen.top) / screen.scale - (float)full.minY) <= 2,
+              fabsf(((float)scaled.minY - screen.top) / screen.scale - (float)full.minY) <= 3, // Georgia hinting varies by up to 2.5 scaled pixels.
               "same relative position within centered 16:9 area across resolutions");
     }
     renderer.reset();

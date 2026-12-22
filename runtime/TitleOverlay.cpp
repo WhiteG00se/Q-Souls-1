@@ -64,16 +64,16 @@ DWORD readVersion(const wchar_t *root)
     }
     if (!digit) return ERROR_INVALID_DATA;
     data[end] = 0;
-    snprintf(label, sizeof(label), "Q Souls 1 v %s", data + start);
+    snprintf(label, sizeof(label), "Q SOULS 1   v%s", data + start);
     return ERROR_SUCCESS;
 }
 
 struct Layout { UINT font; float right, top; };
-Layout layout(UINT width, UINT height)
+Layout layout(UINT width, UINT height, bool panel)
 {
     float scale = (float)height / 1080.0f;
     if ((float)width / 1920.0f < scale) scale = (float)width / 1920.0f;
-    UINT font = (UINT)(26.0f * scale + 0.5f);
+    UINT font = (UINT)((panel ? 26.0f : 32.0f) * scale + 0.5f);
     // Anchor to a centered 16:9 area, including on ultrawide screens.
     float right = ((float)width + 1920.0f * scale) * 0.5f - 24.0f * scale;
     float top = ((float)height - 1080.0f * scale) * 0.5f + 84.0f * scale;
@@ -218,9 +218,9 @@ struct Renderer {
     {
         HDC dc = CreateCompatibleDC(nullptr);
         if (!dc) return E_FAIL;
-        HFONT font = CreateFontW(-(int)height, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE,
+        HFONT font = CreateFontW(-(int)height, 0, 0, 0, panel ? FW_NORMAL : FW_BOLD, FALSE, FALSE, FALSE,
             DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY,
-            DEFAULT_PITCH | FF_ROMAN, L"Times New Roman");
+            DEFAULT_PITCH | FF_ROMAN, panel ? L"Times New Roman" : L"Georgia");
         if (!font) { DeleteDC(dc); return E_FAIL; }
         HGDIOBJ oldFont = SelectObject(dc, font);
         SIZE size = {};
@@ -292,7 +292,9 @@ struct Renderer {
             BYTE *bytes = (BYTE *)pixels;
             for (size_t i = 0; i < (size_t)width * rows; ++i) {
                 BYTE shade=bytes[i*4], green=bytes[i*4+1], red=bytes[i*4+2];
-                bytes[i*4]=(BYTE)(red*0.8f); bytes[i*4+1]=(BYTE)(green*0.8f); bytes[i*4+2]=(BYTE)(shade*0.8f);
+                bytes[i*4] = panel ? (BYTE)(red*0.8f) : 255;
+                bytes[i*4+1] = panel ? (BYTE)(green*0.8f) : 191;
+                bytes[i*4+2] = panel ? (BYTE)(shade*0.8f) : 92;
                 bytes[i*4+3] = panel ? 240 : shade;
             }
             D3D11_TEXTURE2D_DESC desc = {};
@@ -329,7 +331,7 @@ struct Renderer {
         D3D11_TEXTURE2D_DESC desc;
         buffer->GetDesc(&desc);
         if (!desc.Width || !desc.Height) return S_FALSE;
-        Layout place = layout(desc.Width, desc.Height);
+        Layout place = layout(desc.Width, desc.Height, panel);
         if (place.font != fontHeight || !text.p || strcmp(contents, cachedText)) {
             hr = makeText(place.font, contents, panel);
             if (FAILED(hr)) return hr;
