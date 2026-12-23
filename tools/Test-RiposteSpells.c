@@ -51,14 +51,19 @@ int wmain(int argc, wchar_t **argv)
 
     spellParam = fakeParam; originalThrow = fakeThrow;
     SpellSlot slots[SpellSlots] = {
-        {5,0}, {6,18}, {4,11}, {7,0}, {7,21}, {8,0}, {8,3}, {8,0}, {99,-1}, {98,-1}, {-1,0}, {1,0}};
-    const int expected[SpellSlots] = {3, 18, 12, 6, 21, 6, 3, 0, -1, -1, 0, 3};
+        {39,0}, {6,18}, {4,11}, {7,0}, {7,21}, {8,0}, {8,3}, {8,0}, {99,-1}, {98,-1}, {-1,0}, {1,0}};
+    const int expected[SpellSlots] = {12, 18, 12, 6, 21, 9, 3, 0, -1, -1, 0, 3};
     restoreSpells(slots);
-    for (int i = 0; i < SpellSlots; ++i) CHECK(slots[i].charges == expected[i], "one use per copy, two at most, never above the limit");
-    SpellSlot pair[SpellSlots] = {{2,3}, {2,0}};
+    for (int i = 0; i < SpellSlots; ++i) CHECK(slots[i].charges == expected[i], "ten percent rounded down plus one, capped at full");
+    SpellSlot pair[SpellSlots] = {{5,12}, {5,0}};
     for (int i = 2; i < SpellSlots; ++i) pair[i].id = -1;
     restoreSpells(pair);
-    CHECK(pair[0].charges == 6 && pair[1].charges == 3, "remaining use goes to the next copy");
+    CHECK(pair[0].charges == 15 && pair[1].charges == 3, "remaining use goes to the next copy");
+
+    pair[0] = (SpellSlot){2,0};
+    pair[1] = (SpellSlot){2,0};
+    restoreSpells(pair);
+    CHECK(pair[0].charges == 3 && !pair[1].charges, "only one bonus use across copies");
 
     respecWorldGlobal = (uintptr_t)&worldPointer; respecDataGlobal = (uintptr_t)&dataPointer;
     link(world, 0x68, character); link(character, 0x448, control); link(control, 0x10, row);

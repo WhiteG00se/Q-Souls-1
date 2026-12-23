@@ -1,8 +1,8 @@
 #pragma once
 #include "RespecRuntime.h"
 
-// The local player's ripostes restore one use of every attuned spell, or two if it is attuned more than once.
-enum { SpellSlots = 12, SpellUse = 3, SpellMaxUses = 2 }; // The game counts a normal cast as three units.
+// Count all attuned copies together and grant the extra use once per spell.
+enum { SpellSlots = 12, SpellUse = 3 }; // The game counts a normal cast as three units.
 enum { ThrowRiposte = 8, ThrowRiposteHornet = 12 };       // ThrowParam types; backstabs are 0 and 11.
 typedef struct { int id, charges; } SpellSlot;
 typedef struct { int id; BYTE *row; } SpellParam;
@@ -28,7 +28,7 @@ static void restoreSpells(SpellSlot *slots)
             ++copies;
         }
         if (id < 0 || !copies) continue;
-        int limit = spellLimit(id), units = min(copies, SpellMaxUses) * SpellUse;
+        int limit = spellLimit(id), units = (limit / SpellUse * copies / 10 + 1) * SpellUse;
         // A full copy leaves its share to the next one.
         for (int j = i; limit && j < SpellSlots && units; ++j) {
             if (slots[j].id != id || slots[j].charges >= limit) continue;

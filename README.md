@@ -18,7 +18,7 @@
 - All starting classes: SL 1, Vitality 12, every other stat 10
 - Level Up & Respec at every bonfire in the level up screen
 - Heal, Great Heal and Great Heal Excerpt also heal allies within 40 m for the same amount; Soothing & Bountiful Sunlight reach 60 m
-- Ripostes (not backstabs) restore 1 use of every attuned spell, or 2 if the same spell is attuned more than once
+- Ripostes (not backstabs) restore 10% of each attuned spell's combined maximum uses (rounded down) plus 1 use
 - Reworked blocking (physical block, stability from +0 to max upgrade):
   - 70%, 40–44: Catalysts, talismans, pyromancy flames, Skull Lantern
   - 85%, 50–55: Daggers, straight swords, curved swords, katanas, axes, whips, small shields
