@@ -144,6 +144,7 @@ BOOL replaceImport(void **slot, void *replacement)
 #include "ParamOverride.h"
 #include "SaveExtension.h"
 #include "RespecRuntime.h"
+#include "RiposteSpells.h"
 #include "QualityInput.h"
 
 // Explicit initialization lets the launcher report a failure before starting the game.
@@ -181,6 +182,11 @@ __declspec(dllexport) DWORD WINAPI InitializeQSouls(void *unused)
     if (eldenRingError) return eldenRingError;
     DWORD respecError = initializeRespec(gameplayLoaded);
     if (respecError) return respecError;
+    DWORD riposteError = initializeRiposteSpells();
+    if (riposteError) {
+        logMessage("Riposte spell initialization failed.");
+        return riposteError;
+    }
     DWORD musicError = installTitleMusicHooks();
     if (musicError) return musicError;
     DWORD fallError = minimizeFallDamage();

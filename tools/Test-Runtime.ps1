@@ -37,6 +37,10 @@ if ($LASTEXITCODE -ne 0) { throw 'Game presentation tests failed.' }
 if ($LASTEXITCODE -ne 0) { throw 'Respec test build failed.' }
 & (Join-Path $temporary 'Test-Respec.exe') (Join-Path $game 'DarkSoulsRemastered.exe')
 if ($LASTEXITCODE -ne 0) { throw 'Respec tests failed.' }
+& $Compiler @common (Join-Path $PSScriptRoot 'Test-RiposteSpells.c') -municode -o (Join-Path $temporary 'Test-RiposteSpells.exe')
+if ($LASTEXITCODE -ne 0) { throw 'Riposte spell test build failed.' }
+& (Join-Path $temporary 'Test-RiposteSpells.exe') (Join-Path $game 'DarkSoulsRemastered.exe')
+if ($LASTEXITCODE -ne 0) { throw 'Riposte spell tests failed.' }
 & $Compiler @common (Join-Path $PSScriptRoot 'Test-BonfireIds.c') -municode -o (Join-Path $temporary 'Test-BonfireIds.exe')
 if ($LASTEXITCODE -ne 0) { throw 'Bonfire ID test build failed.' }
 & (Join-Path $temporary 'Test-BonfireIds.exe') (Join-Path $game 'DarkSoulsRemastered.exe')
