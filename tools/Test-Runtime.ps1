@@ -24,6 +24,10 @@ if ($LASTEXITCODE -ne 0) { throw 'Quality tests failed.' }
 if ($LASTEXITCODE -ne 0) { throw 'Quality input test build failed.' }
 & (Join-Path $temporary 'Test-QualityInput.exe')
 if ($LASTEXITCODE -ne 0) { throw 'Quality input tests failed.' }
+& $Compiler @common (Join-Path $PSScriptRoot 'Test-EldenRingInput.c') -municode -o (Join-Path $temporary 'Test-EldenRingInput.exe')
+if ($LASTEXITCODE -ne 0) { throw 'Elden Ring input test build failed.' }
+& (Join-Path $temporary 'Test-EldenRingInput.exe') (Join-Path $game 'DarkSoulsRemastered.exe')
+if ($LASTEXITCODE -ne 0) { throw 'Elden Ring input tests failed.' }
 
 & $cppCompiler @common @cpp (Join-Path $PSScriptRoot 'Test-GamePresentation.cpp') -municode -o (Join-Path $temporary 'Test-GamePresentation.exe')
 if ($LASTEXITCODE -ne 0) { throw 'Game presentation test build failed.' }

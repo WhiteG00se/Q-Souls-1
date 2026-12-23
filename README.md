@@ -10,6 +10,10 @@
 - King’s Field IV Title Theme at reduced volume
 - Mod name and version on the title screen
 - Optional controller detection helper
+- Elden Ring Inputs for XInput controllers (launcher toggle, on by default):
+  - Tap Y: Interact (A only confirms in menus)
+  - Hold Y + RB / LB: Two-hand the right / left weapon
+  - D-pad left / right: Switch between overlapping prompts
 - Custom save extensions, even without Seamless Co-op
 - All starting classes: SL 1, Vitality 12, every other stat 10
 - Level Up & Respec at every bonfire in the level up screen

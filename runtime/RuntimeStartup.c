@@ -166,6 +166,8 @@ __declspec(dllexport) DWORD WINAPI InitializeQSouls(void *unused)
     if (overlayError) return overlayError;
     DWORD qualityError = initializeQualitySettings(root, logMessage);
     if (qualityError) return qualityError;
+    DWORD eldenRingError = initializeEldenRingInput((BYTE *)GetModuleHandleW(NULL));
+    if (eldenRingError) return eldenRingError;
     DWORD respecError = initializeRespec(gameplayLoaded);
     if (respecError) return respecError;
     DWORD musicError = installTitleMusicHooks();

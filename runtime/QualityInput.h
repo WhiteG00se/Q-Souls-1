@@ -1,5 +1,6 @@
 #pragma once
 #include <xinput.h>
+#include "EldenRingInput.h"
 // Input capture from the original Respec panel. All hooks pass through when closed.
 BOOL qualityCapture(void);
 void qualityTick(void);
@@ -18,6 +19,8 @@ static BOOL WINAPI qualityKeys(PBYTE keys)
 static DWORD WINAPI qualityXInput(DWORD user, XINPUT_STATE *state)
 {
     DWORD result = qualityRealXInput(user, state);
+    if (result) forgetUser(user);
+    if (!result && state) remapEldenRing(user, state, qualityCapture());
     if (!result && state && qualityCapture()) {
         SHORT cameraX=state->Gamepad.sThumbRX, cameraY=state->Gamepad.sThumbRY;
         memset(&state->Gamepad,0,sizeof(state->Gamepad));

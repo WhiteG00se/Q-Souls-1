@@ -30,7 +30,7 @@ function Wait-Settings($form) {
     }
     Assert (-not $form.GetType().GetField('saveFailed', $flags).GetValue($form)) 'Settings save failed.'
 }
-$ini = "; keep comment`r`n[PASSWORD]`r`ncooppassword = old`r`n`r`n[SAVE]`r`nsave_file_extension = sl2`r`n"
+$ini = "; keep comment`r`n[PASSWORD]`r`ncooppassword = old`r`n`r`n[SAVE]`r`nsave_file_extension = SL2`r`n"
 $password = 'literal$1\test=123'
 $updated = [LauncherFiles]::SetPassword($ini, $password)
 Assert ($updated -ceq $ini.Replace('old', $password)) 'Password update changed unrelated settings.'
@@ -48,8 +48,13 @@ $settingsPath = Join-Path $temporary '.local\launcher.xml'
 [LauncherFiles]::Write($settingsPath, '<LauncherSettings><Seamless>true</Seamless></LauncherSettings>')
 $serializer = New-Object Xml.Serialization.XmlSerializer([LauncherSettings])
 Assert (-not ([LauncherSettings]::new()).ControllerHelper) 'Controller helper must default off.'
+Assert ([LauncherSettings]::new()).EldenRingInputs 'Elden Ring Inputs must default on.'
 $legacy = [IO.StringReader]::new('<LauncherSettings><Seamless>false</Seamless></LauncherSettings>')
-try { Assert (-not $serializer.Deserialize($legacy).ControllerHelper) 'Legacy settings enabled controller helper.' } finally { $legacy.Dispose() }
+try {
+    $legacySettings = $serializer.Deserialize($legacy)
+    Assert (-not $legacySettings.ControllerHelper) 'Legacy settings enabled controller helper.'
+    Assert $legacySettings.EldenRingInputs 'Legacy settings disabled Elden Ring Inputs.'
+} finally { $legacy.Dispose() }
 $stream = [IO.File]::OpenRead($settingsPath)
 try { Assert ($serializer.Deserialize($stream).Seamless) 'Settings overwrite failed.' } finally { $stream.Dispose() }
 # Construct controls without showing the launcher or executing the backend/game.

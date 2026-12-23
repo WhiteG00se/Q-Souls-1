@@ -10,6 +10,7 @@ static void logMessage(const char *text) { (void)text; }
 #include "../runtime/QualityInput.h"
 static BOOL capture;
 static unsigned ticks;
+BOOL gameplayLoaded(void) { return FALSE; }
 BOOL qualityCapture(void) { return capture; }
 void qualityTick(void) { ++ticks; }
 #define CHECK(x,m) do { if(!(x)){fprintf(stderr,"FAIL: %s (%d)\n",m,__LINE__);return 1;} }while(0)
@@ -28,6 +29,7 @@ static HRESULT __stdcall deviceData(void *device,DWORD size,void *data,DWORD *co
 }
 int main(void)
 {
+    (void)initializeEldenRingInput; // Tested by Test-EldenRingInput.c
     qualityRealKey=key;qualityRealKeys=keys;qualityRealXInput=pad;qualityRealPeek=peek;
     BYTE state[256];XINPUT_STATE controller;MSG message;
     CHECK(qualityKey(VK_LEFT)==(SHORT)0x8001,"closed keyboard passthrough");
