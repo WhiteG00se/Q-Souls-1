@@ -2,7 +2,7 @@
 param([string]$Compiler = 'D:\AI\Tools\LLVM-MinGW\llvm-mingw-20260908-ucrt-x86_64\bin\clang.exe')
 $ErrorActionPreference = 'Stop'
 $repository = Split-Path -Parent $PSScriptRoot
-$temporary = 'D:\AI\Temp\Q-Souls-1\runtime-tests'
+$temporary = "D:\AI\Temp\Q-Souls-1\$(Split-Path -Leaf (Split-Path -Parent $PSScriptRoot))\runtime-tests"
 $game = 'D:\Games\Steam\steamapps\common\DARK SOULS REMASTERED'
 foreach ($file in @('DarkSoulsRemastered.exe', 'fmodex64.dll', 'fmod_event64.dll')) {
     if (-not (Test-Path -LiteralPath (Join-Path $game $file) -PathType Leaf)) {

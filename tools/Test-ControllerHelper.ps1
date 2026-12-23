@@ -1,7 +1,7 @@
 #Requires -PSEdition Desktop
 param([string]$Compiler = 'D:\AI\Tools\LLVM-MinGW\llvm-mingw-20260908-ucrt-x86_64\bin\clang++.exe')
 $ErrorActionPreference = 'Stop'
-$temporary = 'D:\AI\Temp\Q-Souls-1\controller-tests'
+$temporary = "D:\AI\Temp\Q-Souls-1\$(Split-Path -Leaf (Split-Path -Parent $PSScriptRoot))\controller-tests"
 New-Item -ItemType Directory -Path $temporary -Force | Out-Null
 $fixture = Join-Path $temporary ([Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path (Join-Path $fixture '.local') -Force | Out-Null

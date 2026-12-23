@@ -157,6 +157,19 @@ int wmain(int argc, wchar_t **argv)
     wcscpy(settingsPath,saved);
     tick(2161,0); tick(2162,1);
     CHECK(selectedRow==1,"up selects previous row");
+    tick(2161,0); tick(2162,2); tick(2161,0); tick(2162,2);
+    CHECK(selectedRow==3 && qualityText(text,sizeof(text)) && strstr(text,"> New Game < - >") && strstr(text,"Reload the area"),"cycle unavailable without a loaded character");
+    BYTE gameData[0x80]={}, session[0xb90]={};
+    *(BYTE **)gameDataGlobal=gameData; *(BYTE **)sessionGlobal=session;
+    int &clearCount=*(int *)(gameData+0x78);
+    auto press=[&](unsigned button) { tick(2161,0); tick(2162,button); };
+    press(4); CHECK(clearCount==0 && qualityText(text,sizeof(text)) && strstr(text,"New Game < NG >"),"cycle stops at NG");
+    for (int i=1;i<=8;++i) { press(8); CHECK(clearCount==(i<6 ? i : 6),"cycle rises to NG+6"); }
+    CHECK(qualityText(text,sizeof(text)) && strstr(text,"New Game < NG+6 >"),"cycle label");
+    clearCount=7; press(8); CHECK(clearCount==7,"native NG+7 is kept"); press(4); CHECK(clearCount==6,"left lowers cycle");
+    session[0xb88]=1; press(4);
+    CHECK(clearCount==6 && qualityText(text,sizeof(text)) && strstr(text,"New Game < NG+6 >"),"another player's world shows the host's cycle read-only");
+    press(1); press(1); CHECK(selectedRow==1,"return to FOV");
     fpsStatus.store(-1); tick(2163,0); tick(2164,8);
     CHECK(fovDegrees==56,"camera controls remain independent of FPS module failure"); fpsStatus.store(1);
     tick(2165,0); tick(2170,16);
@@ -175,6 +188,6 @@ int wmain(int argc, wchar_t **argv)
     CHECK(!editing && !flag(&word,requestFlag) && !flag(&word,doneFlag),"loading or character replacement clears stale bridge state");
     tick(3200,0,true,true,true,99); CHECK(!qualityCapture(),"capture released after interruption");
     DeleteFileW(saved); VirtualFree(fixture,0,MEM_RELEASE); UnmapViewOfFile(image); CloseHandle(mapping); CloseHandle(file);
-    puts("PASS: camera target signatures, executable scaling stubs, defaults/bounds, row selection, persistence/failure handling; Equipment default on Start opening/reopening, reference panel bridge, FPS limits/persistence, Back/death/loading/render failure cleanup, input release, signatures and live clock.");
+    puts("PASS: camera target signatures, executable scaling stubs, defaults/bounds, row selection, persistence/failure handling, New Game cycle; Equipment default on Start opening/reopening, reference panel bridge, FPS limits/persistence, Back/death/loading/render failure cleanup, input release, signatures and live clock.");
     return 0;
 }

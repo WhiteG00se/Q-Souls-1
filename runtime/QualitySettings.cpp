@@ -43,6 +43,7 @@ uintptr_t pointer(uintptr_t address)
 {
     uintptr_t result=0; readMemory(address,&result,sizeof(result)); return result;
 }
+#include "NewGameCycle.h"
 volatile LONG *flagWord()
 {
     uintptr_t address=pointer(pointer(flagsGlobal));
@@ -91,6 +92,7 @@ void moveLimit(int direction)
 void moveSetting(int direction)
 {
     if (!selectedRow) { moveLimit(direction); return; }
+    if (selectedRow==3) { saveFailed=false; moveCycle(direction); return; }
     unsigned &current=selectedRow==1 ? fovDegrees : distancePercent;
     unsigned next=selectedRow==1 ? qualityNext(qualityFovDegrees,current,direction,qualityDefaultFov) :
         qualityNext(qualityDistances,current,direction,qualityDefaultDistance);
@@ -114,12 +116,15 @@ BOOL qualityText(char *text,size_t capacity)
     if (show) {
         const char *status=saveFailed ? "Could not save. Setting unchanged." :
             fpsStatus.load()<0 ? "FPS module failed. See .local/fps.log." :
-            fpsStatus.load()==0 ? "FPS module is starting..." : "";
+            fpsStatus.load()==0 ? "FPS module is starting..." :
+            selectedRow==3 ? "Reload the area to fully apply." : "";
+        char cycle[16]; cycleLabel(cycle,sizeof(cycle));
         unsigned fps=g_target_fps.load();
-        snprintf(text,capacity,"Q Souls\n\n%sFPS < %u%s >\n%sFOV (Y axis) < %u\xB0%s >\n%sCamera Distance < %u%%%s >%s%s",
+        snprintf(text,capacity,"Q Souls\n\n%sFPS < %u%s >\n%sFOV (Y axis) < %u\xB0%s >\n%sCamera Distance < %u%%%s >\n%sNew Game < %s >%s%s",
             selectedRow==0 ? "> " : "  ",fps,qualityDefaultLabel(fps,qualityDefaultFps),
             selectedRow==1 ? "> " : "  ",fovDegrees,qualityDefaultLabel(fovDegrees,qualityDefaultFov),
             selectedRow==2 ? "> " : "  ",distancePercent,qualityDefaultLabel(distancePercent,qualityDefaultDistance),
+            selectedRow==3 ? "> " : "  ",cycle,
             *status ? "\n\n" : "",status);
     }
     ReleaseSRWLockShared(&panelLock); return show;
@@ -154,7 +159,7 @@ void tickPanel(ULONGLONG now,volatile LONG *word,uintptr_t character,bool alive,
         if ((buttons&15) && now>=repeatAt) { pressed|=buttons&15; repeatAt=now+100; }
         if (buttons!=previousButtons) repeatAt=now+350;
         if ((pressed&3)==1 && selectedRow) { --selectedRow; saveFailed=false; }
-        if ((pressed&3)==2 && selectedRow<2) { ++selectedRow; saveFailed=false; }
+        if ((pressed&3)==2 && selectedRow<3) { ++selectedRow; saveFailed=false; }
         if ((pressed&12)==4) moveSetting(-1);
         if ((pressed&12)==8) moveSetting(1);
         if (pressed&16) { setFlag(word,doneFlag,true); endPanel(now); }
@@ -174,7 +179,7 @@ bool supportedImage(BYTE *image)
 }
 DWORD resolveMenu(BYTE *image)
 {
-    if (!supportedImage(image) || memcmp(image+0x66f070,"\x33\xd2\x8d\x4a\x4b",5) ||
+    if (!supportedImage(image) || !resolveCycle(image) || memcmp(image+0x66f070,"\x33\xd2\x8d\x4a\x4b",5) ||
         memcmp(image+0x66f07a,"\x66\xc7\x83\x48\x02\x00\x00\x01\x01",9)) return ERROR_REVISION_MISMATCH;
     // The same event-flag manager reference used by the original Respec bridge.
     const BYTE pattern[]={0x48,0x8b,0x0d,0,0,0,0,0x99,0x33,0xc2,0x45,0x33,0xc0,0x2b,0xc2,0x8d,0x50,0xf6};

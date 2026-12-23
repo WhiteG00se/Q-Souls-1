@@ -2,7 +2,7 @@
 param([string]$Compiler = 'D:\AI\Tools\LLVM-MinGW\llvm-mingw-20260908-ucrt-x86_64\bin\clang++.exe')
 $ErrorActionPreference = 'Stop'
 $repository = Split-Path -Parent $PSScriptRoot
-$temporary = 'D:\AI\Temp\Q-Souls-1\quality-tests'
+$temporary = "D:\AI\Temp\Q-Souls-1\$(Split-Path -Leaf (Split-Path -Parent $PSScriptRoot))\quality-tests"
 New-Item -ItemType Directory -Path $temporary -Force | Out-Null
 . (Join-Path $PSScriptRoot 'Build-FpsObjects.ps1')
 $objects = @(Build-FpsObjects -Compiler $Compiler -Repository $repository -Temporary $temporary)

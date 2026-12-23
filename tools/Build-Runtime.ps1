@@ -3,7 +3,7 @@ param([string]$Compiler = 'D:\AI\Tools\LLVM-MinGW\llvm-mingw-20260908-ucrt-x86_6
 $ErrorActionPreference = 'Stop'
 $repository = Split-Path -Parent $PSScriptRoot
 if (-not (Test-Path -LiteralPath $Compiler -PathType Leaf)) { throw 'Provide -Compiler with an x64 LLVM-MinGW clang.exe path.' }
-$temporary = 'D:\AI\Temp\Q-Souls-1\runtime-build'
+$temporary = "D:\AI\Temp\Q-Souls-1\$(Split-Path -Leaf (Split-Path -Parent $PSScriptRoot))\runtime-build"
 New-Item -ItemType Directory -Path $temporary -Force | Out-Null
 $cppCompiler = Join-Path (Split-Path -Parent $Compiler) 'clang++.exe'
 . (Join-Path $PSScriptRoot 'Build-FpsObjects.ps1')

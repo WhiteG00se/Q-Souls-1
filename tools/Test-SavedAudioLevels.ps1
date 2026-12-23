@@ -1,5 +1,5 @@
 #Requires -PSEdition Desktop
-param([string]$TempRoot = 'D:\AI\Temp\Q-Souls-1\music-volume')
+param([string]$TempRoot = "D:\AI\Temp\Q-Souls-1\$(Split-Path -Leaf (Split-Path -Parent $PSScriptRoot))\music-volume")
 $ErrorActionPreference = 'Stop'
 . (Join-Path (Split-Path -Parent $PSScriptRoot) 'launcher\Read-SavedAudioLevels.ps1')
 New-Item -ItemType Directory -Path $TempRoot -Force | Out-Null
