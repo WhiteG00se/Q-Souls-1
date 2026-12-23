@@ -73,6 +73,10 @@ if ($LASTEXITCODE -ne 0) { throw 'Save extension tests failed.' }
 if ($LASTEXITCODE -ne 0) { throw 'Intro-skip test build failed.' }
 & (Join-Path $temporary 'Test-IntroSkip.exe') (Join-Path $game 'DarkSoulsRemastered.exe')
 if ($LASTEXITCODE -ne 0) { throw 'Intro-skip tests failed.' }
+& $Compiler @common (Join-Path $PSScriptRoot 'Test-TitleMenu.c') -municode -o (Join-Path $temporary 'Test-TitleMenu.exe')
+if ($LASTEXITCODE -ne 0) { throw 'Title menu test build failed.' }
+& (Join-Path $temporary 'Test-TitleMenu.exe') (Join-Path $game 'DarkSoulsRemastered.exe')
+if ($LASTEXITCODE -ne 0) { throw 'Title menu tests failed.' }
 & $Compiler @common (Join-Path $PSScriptRoot 'Test-FallDamage.c') -municode -o (Join-Path $temporary 'Test-FallDamage.exe')
 if ($LASTEXITCODE -ne 0) { throw 'Fall damage test build failed.' }
 & (Join-Path $temporary 'Test-FallDamage.exe') (Join-Path $game 'DarkSoulsRemastered.exe')

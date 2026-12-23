@@ -188,6 +188,10 @@ int wmain(int argc, wchar_t **argv)
     uintptr_t optionsPointer = (uintptr_t)options, managerPointer = (uintptr_t)manager;
     memcpy(manager + 0x58, &optionsPointer, sizeof(optionsPointer));
     optionsGlobal = (uintptr_t)&managerPointer;
+    BYTE menus[TitleMenuFlag + 4] = {0};
+    uintptr_t menuPointer = (uintptr_t)menus;
+    titleMenuGlobal = (uintptr_t)&menuPointer;
+    menus[TitleMenuFlag] = 1;
     // No game event system, category lookup, or button event exists yet.
     openMovie("movww\\frpg_title.bik", 0);
     CHECK(titleOverlayVisible(), "version visible on title entry");
@@ -202,6 +206,10 @@ int wmain(int argc, wchar_t **argv)
     closeMovie(titleMovie); updateMusic();
     CHECK(titleOverlayVisible(), "version remains visible after short title video");
     CHECK(musicChannel == firstChannel, "music continues after short title video closes");
+    menus[TitleMenuFlag] = 0; updateMusic();
+    CHECK(!titleOverlayVisible() && musicChannel == firstChannel, "load menu and loading hide the version but keep the music");
+    menus[TitleMenuFlag] = 1;
+    CHECK(titleOverlayVisible(), "version restored on returning from the load menu");
     CHECK(ownsTitleSystem && !gameMixerSeen, "early playback owns its output");
     CHECK(!channelSetPosition(musicChannel, 1234, 1), "set early playback position");
     unsigned int handoffPosition = 0;

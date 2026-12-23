@@ -372,7 +372,7 @@ static int __stdcall releaseEvents(void *system)
 BOOL titleOverlayVisible(void)
 {
     return InterlockedCompareExchange(&overlayActive, 0, 0) != 0 &&
-           InterlockedCompareExchange(&active, 0, 0) != 0 && !gameplayLoaded();
+           InterlockedCompareExchange(&active, 0, 0) != 0 && titleMenuOpen() && !gameplayLoaded();
 }
 
 // Playback does not wait for the game to expose or update its music mixer.

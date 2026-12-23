@@ -10,12 +10,13 @@
 #include "ControllerHelper.h"
 #include "IntroSkip.h"
 #include "FallDamage.h"
+#include "TitleMenu.h"
 #include "QualitySettings.h"
 #include "RuntimeStartup.h"
 #include "TitleMusic.h"
 
 static HMODULE self;
-uintptr_t cameraGlobal, optionsGlobal;
+uintptr_t cameraGlobal, optionsGlobal, titleMenuGlobal;
 
 // Camera pointer layout reference: JKAnderson/DSR-Gadget, DSROffsets.cs.
 // Scan the installed executable instead of hard-coding a version-specific address.
@@ -97,6 +98,15 @@ BOOL gameplayLoaded(void)
     return TRUE;
 }
 
+BOOL titleMenuOpen(void)
+{
+    SIZE_T read;
+    uintptr_t manager = 0;
+    DWORD open = 0;
+    return ReadProcessMemory(GetCurrentProcess(), (void *)titleMenuGlobal, &manager, sizeof(manager), &read) && manager &&
+           ReadProcessMemory(GetCurrentProcess(), (void *)(manager + TitleMenuFlag), &open, sizeof(open), &read) && open;
+}
+
 void **findImportInImage(BYTE *base, const char *library, const char *name)
 {
     IMAGE_DOS_HEADER *dos = (IMAGE_DOS_HEADER *)base;
@@ -161,7 +171,8 @@ __declspec(dllexport) DWORD WINAPI InitializeQSouls(void *unused)
     readStartupAudio();
     cameraGlobal = findCameraGlobal();
     optionsGlobal = findOptionsGlobal();
-    if (!cameraGlobal || !optionsGlobal) return ERROR_REVISION_MISMATCH;
+    titleMenuGlobal = findTitleMenuGlobal((BYTE *)GetModuleHandleW(NULL));
+    if (!cameraGlobal || !optionsGlobal || !titleMenuGlobal) return ERROR_REVISION_MISMATCH;
     DWORD overlayError = initializeTitleOverlay(root, titleOverlayVisible, logMessage);
     if (overlayError) return overlayError;
     DWORD qualityError = initializeQualitySettings(root, logMessage);
