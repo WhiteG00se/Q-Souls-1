@@ -187,11 +187,31 @@ public static class GameplayParams
                 Write(data, upgrades[type + level] + 76, 1 + MaximumUpgrade * (start + (1 - start) * level / maximum));
         }
     }
+    static void PatchShopPrices(byte[] data)
+    {
+        // Indexed by the shop's equipType, with the matching sellValue offsets.
+        Table[] items = { Open(data, "EquipParamWeapon", 272), Open(data, "EquipParamProtector", 232),
+            Open(data, "EquipParamAccessory", 64), Open(data, "EquipParamGoods", 92) };
+        int[] sellValues = { 28, 28, 20, 16 };
+        foreach (KeyValuePair<int, int> shop in Open(data, "ShopLineupParam", 32).Rows)
+        {
+            int row = shop.Value, price = Int32(data, row + 4);
+            if (price <= 0) continue; // The attunement menu, not a real shop.
+            price = Math.Max(1, (price + 5) / 10);
+            Write(data, row + 4, price);
+            // Items sold more than 10 times must not resell at a profit. Row 1 is an unused placeholder.
+            int quantity = BitConverter.ToInt16(data, row + 20), type = data[row + 23];
+            if (shop.Key == 1 || (quantity >= 0 && quantity <= 10)) continue;
+            int sell = items[type][Int32(data, row)] + sellValues[type];
+            Write(data, sell, Math.Min(Int32(data, sell), price));
+        }
+    }
     public static byte[] Patch(byte[] source)
     {
         byte[] data = AddHealBullets(StartingClasses.Unpack(source));
         PatchHealing(data);
         PatchBlocking(data);
+        PatchShopPrices(data);
         return StartingClasses.Pack(source, data);
     }
 }

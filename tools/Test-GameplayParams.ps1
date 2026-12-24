@@ -90,8 +90,8 @@ $checked = 0; $types = @{}
 $blocking = 0
 foreach ($id in $oldWeapons.Keys) {
     $old = $oldWeapons[$id].Bytes; $new = $newWeapons[$id].Bytes
-    if ([BitConverter]::ToSingle($old, 48) -eq 0) { Assert-Only $oldWeapons[$id] $newWeapons[$id] @() "Weapon $id"; continue }
-    Assert-Only $oldWeapons[$id] $newWeapons[$id] @(48,49,50,51,212,213) "Weapon $id"
+    if ([BitConverter]::ToSingle($old, 48) -eq 0) { Assert-Only $oldWeapons[$id] $newWeapons[$id] (28..31) "Weapon $id"; continue }
+    Assert-Only $oldWeapons[$id] $newWeapons[$id] (@(28..31) + @(48..51) + @(212,213)) "Weapon $id"
     $physical = [BitConverter]::ToSingle($new, 48); $stability = [BitConverter]::ToInt16($new, 212)
     $class = $classes.Keys | Where-Object { $classes[$_][0] -eq $physical -and $classes[$_][1] -eq $stability }
     Assert ($null -ne $class) "Weapon $id has no valid block class."
@@ -118,14 +118,46 @@ foreach ($id in $oldUpgrades.Keys) {
     Assert-Only $oldUpgrades[$id] $newUpgrades[$id] $allowed "Upgrade $id"
 }
 
-# Outside the five edited tables and the moved bullet table's binder entry, nothing may change.
+$oldShops = Read-Param $before ShopLineupParam 32; $newShops = Read-Param $after ShopLineupParam 32
+$prices = 0; $caps = @{}
+foreach ($id in $oldShops.Keys) {
+    Assert-Only $oldShops[$id] $newShops[$id] (4..7) "Shop row $id"
+    $old = [BitConverter]::ToInt32($oldShops[$id].Bytes, 4); $new = [BitConverter]::ToInt32($newShops[$id].Bytes, 4)
+    if ($old -le 0) { Assert ($new -eq $old) "Shop row $id is no longer free."; continue }
+    Assert ($new -ge 1 -and (($new -eq 1 -and $old -lt 10) -or [Math]::Abs($new - $old / 10) -le 0.5)) "Shop row $id costs $new instead of 10% of $old."
+    $prices++
+    $quantity = [BitConverter]::ToInt16($oldShops[$id].Bytes, 20)
+    if ($id -ne '1' -and ($quantity -lt 0 -or $quantity -gt 10)) {
+        $item = "$($oldShops[$id].Bytes[23]):$([BitConverter]::ToInt32($oldShops[$id].Bytes, 0))"
+        if (-not $caps.ContainsKey($item) -or $new -lt $caps[$item]) { $caps[$item] = $new }
+    }
+}
+Assert ($prices -eq 320) "Expected 320 shop prices, found $prices."
+
+# Items sold more than 10 times resell for at most their lowest price; everything else keeps its value.
+$capped = 0
+$tables = @(@('EquipParamWeapon',272,28), @('EquipParamProtector',232,28), @('EquipParamAccessory',64,20), @('EquipParamGoods',92,16))
+for ($type = 0; $type -lt 4; $type++) {
+    $name, $size, $offset = $tables[$type]
+    $oldItems = Read-Param $before $name $size; $newItems = Read-Param $after $name $size
+    foreach ($id in $oldItems.Keys) {
+        $old = [BitConverter]::ToInt32($oldItems[$id].Bytes, $offset); $new = [BitConverter]::ToInt32($newItems[$id].Bytes, $offset)
+        $cap = $caps["${type}:$id"]
+        $expected = if ($null -ne $cap -and $cap -lt $old) { $capped++; $cap } else { $old }
+        Assert ($new -eq $expected) "$name $id sells for $new instead of $expected."
+        if ($type) { Assert-Only $oldItems[$id] $newItems[$id] ($offset..($offset + 3)) "$name $id" }
+    }
+}
+Assert ($capped -gt 0) 'No sell price was capped.'
+
+# Outside the nine edited tables and the moved bullet table's binder entry, nothing may change.
 $ranges = @()
 for ($i = 0; $i -lt [BitConverter]::ToInt32($before, 16); $i++) {
     $entry = 32 + 24 * $i
     $text = [BitConverter]::ToInt32($before, $entry + 16)
     $name = [Text.Encoding]::ASCII.GetString($before, $text, [Array]::IndexOf($before, [byte]0, $text) - $text)
     if ($name -match '\\Bullet\.param$') { $ranges += ,@(($entry + 4), ($entry + 24)) }
-    if ($name -match '\\(Magic|SpEffectParam|EquipParamWeapon|ReinforceParamWeapon)\.param$') {
+    if ($name -match '\\(Magic|SpEffectParam|EquipParam(Weapon|Protector|Accessory|Goods)|ReinforceParamWeapon|ShopLineupParam)\.param$') {
         $start = [BitConverter]::ToInt32($before, $entry + 8)
         $ranges += ,@($start, ($start + [BitConverter]::ToInt32($before, $entry + 4)))
     }
@@ -136,4 +168,4 @@ foreach ($index in Get-Changes $before $after) {
 $rejected = $false
 try { [void][GameplayParams]::Patch([GameplayParams]::Patch($original)) } catch { $rejected = $true }
 Assert $rejected 'An already patched archive was accepted.'
-Write-Output "PASS: 15 ally heals at 40 m, Sunlight at 60 m, $blocking weapon rows in four block classes, $($types.Count) upgrade paths, unrelated data preserved."
+Write-Output "PASS: 15 ally heals at 40 m, Sunlight at 60 m, $blocking weapon rows in four block classes, $($types.Count) upgrade paths, $prices shop prices, $capped sell prices, unrelated data preserved."
