@@ -55,6 +55,7 @@ constexpr uintptr_t kMaxPointer = 0x00007FFFFFFFFFFFull;
 constexpr uint32_t kMenuFlags[] = {
     0x50, 0x5C, 0x60, 0x64, 0x78, 0x8C, 0x94, 0x9C, 0xB0, 0xB4, 0xC0, 0x134, 0x2D8, 0x300,
     0x38, 0x3C, 0x54, 0x84, 0x98, 0x11C, 0x138,
+    0x130, // Q Souls: menu id 64, the sell menu opened from bonfires.
 };
 // Ids 0..80. The rest list was not among the fourteen, so a sit logs whichever of these is set.
 constexpr int kMenuIdScan = 81;

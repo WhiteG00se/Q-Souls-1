@@ -145,6 +145,7 @@ BOOL replaceImport(void **slot, void *replacement)
 #include "SaveExtension.h"
 #include "RespecRuntime.h"
 #include "RiposteSpells.h"
+#include "SellDuplicates.h"
 #include "QualityInput.h"
 
 // Explicit initialization lets the launcher report a failure before starting the game.
@@ -186,6 +187,11 @@ __declspec(dllexport) DWORD WINAPI InitializeQSouls(void *unused)
     if (riposteError) {
         logMessage("Riposte spell initialization failed.");
         return riposteError;
+    }
+    DWORD sellError = initializeSellDuplicates();
+    if (sellError) {
+        logMessage("Sell duplicates initialization failed.");
+        return sellError;
     }
     DWORD musicError = installTitleMusicHooks();
     if (musicError) return musicError;

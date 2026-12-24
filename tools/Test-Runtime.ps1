@@ -41,6 +41,10 @@ if ($LASTEXITCODE -ne 0) { throw 'Respec tests failed.' }
 if ($LASTEXITCODE -ne 0) { throw 'Riposte spell test build failed.' }
 & (Join-Path $temporary 'Test-RiposteSpells.exe') (Join-Path $game 'DarkSoulsRemastered.exe')
 if ($LASTEXITCODE -ne 0) { throw 'Riposte spell tests failed.' }
+& $Compiler @common (Join-Path $PSScriptRoot 'Test-SellDuplicates.c') -municode -o (Join-Path $temporary 'Test-SellDuplicates.exe')
+if ($LASTEXITCODE -ne 0) { throw 'Sell duplicates test build failed.' }
+& (Join-Path $temporary 'Test-SellDuplicates.exe') (Join-Path $game 'DarkSoulsRemastered.exe')
+if ($LASTEXITCODE -ne 0) { throw 'Sell duplicates tests failed.' }
 & $Compiler @common (Join-Path $PSScriptRoot 'Test-BonfireIds.c') -municode -o (Join-Path $temporary 'Test-BonfireIds.exe')
 if ($LASTEXITCODE -ne 0) { throw 'Bonfire ID test build failed.' }
 & (Join-Path $temporary 'Test-BonfireIds.exe') (Join-Path $game 'DarkSoulsRemastered.exe')

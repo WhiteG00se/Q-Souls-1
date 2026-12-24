@@ -9,7 +9,7 @@ using System.Text.RegularExpressions;
 public static partial class RespecAssets
 {
     public const int TextId = 15000990, FreePointsTextId = 109990;
-    const int LevelUpText = 15000100, Data = 108;
+    const int LevelUpText = 15000100, AttuneMagicText = 15000130, Data = 108;
     static void Need(bool ok, string error) { if (!ok) throw new InvalidDataException(error); }
     static void Bounds(byte[] b, long p, long n) { Need(p >= 0 && n >= 0 && p <= b.Length - n, "Invalid Respec asset bounds."); }
     static int I(byte[] b, long p) { Bounds(b, p, 4); return BitConverter.ToInt32(b, (int)p); }
@@ -190,7 +190,7 @@ public static partial class RespecAssets
                 command.Args[2] = Number(-1); // Includes both tutorial bonfires, before escaping the Asylum.
                 changed = true; patched++;
             }
-            if (changed) { PatchQualityBonfires(esd); byte[] output = esd.Write(); Need(Same(output, new Esd(output).Write()), "Bonfire ESD round-trip failed."); entry.Bytes = output; }
+            if (changed) { PatchSellBonfires(esd); PatchQualityBonfires(esd); byte[] output = esd.Write(); Need(Same(output, new Esd(output).Write()), "Bonfire ESD round-trip failed."); entry.Bytes = output; }
         }
         return patched;
     }
@@ -320,7 +320,7 @@ public static partial class RespecAssets
         foreach (string line in File.ReadAllLines(source, Encoding.UTF8)) {
             if (!line.StartsWith("RESPEC_LOCALE(", StringComparison.Ordinal)) continue;
             var strings = Regex.Matches(line, "\"([^\"]*)\"");
-            if (strings.Count == 3 && strings[0].Groups[1].Value.Equals(language, StringComparison.OrdinalIgnoreCase)) return strings[key].Groups[1].Value;
+            if (strings.Count == 6 && strings[0].Groups[1].Value.Equals(language, StringComparison.OrdinalIgnoreCase)) return strings[key].Groups[1].Value;
         }
         throw new InvalidDataException("Unsupported game language: " + language);
     }
@@ -341,7 +341,7 @@ public static partial class RespecAssets
         }
         foreach (string language in Directory.GetDirectories(messages)) {
             string file = Path.Combine(language, "menu.msgbnd.dcx"); Need(File.Exists(file), "Missing required game component: " + file); var binder = new Binder(File.ReadAllBytes(file)); int count = 0;
-            foreach (var entry in binder.Entries) if (entry.Name.EndsWith("\\Event_text_.fmg", StringComparison.OrdinalIgnoreCase)) { entry.Bytes = QualityTexts(PatchFmg(entry.Bytes, Title(Path.GetFileName(language), catalog))); count++; }
+            foreach (var entry in binder.Entries) if (entry.Name.EndsWith("\\Event_text_.fmg", StringComparison.OrdinalIgnoreCase)) { entry.Bytes = SellTexts(QualityTexts(PatchFmg(entry.Bytes, Title(Path.GetFileName(language), catalog))), Path.GetFileName(language), catalog); count++; }
             Need(count > 0, "Event menu text missing: " + file);
             count = 0;
             foreach (var entry in binder.Entries) if (entry.Name.EndsWith("\\Menu_general_text_.fmg", StringComparison.OrdinalIgnoreCase)) {

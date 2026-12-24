@@ -49,8 +49,23 @@ public static partial class RespecAssets
                 menu.Enter.Add(new Command(19,QSoulsMenuIndex,QSoulsTextId,QualityReady));
                 menu.Conditions.Add(QualitySelection(open.Id,QSoulsMenuIndex));
                 states.Add(open.Id,open); states.Add(wait.Id,wait); states.Add(back.Id,back);
+                OrderBonfireRows(menu);
             }
         }
+    }
+    // Attune Magic and the added rows follow Level Up. Results use the row index, not its position.
+    static void OrderBonfireRows(State menu)
+    {
+        int previous=FindBonfireRow(menu,TextId);
+        foreach (int text in new[] { AttuneMagicText, SellDuplicatesTextId, SellTextId, QSoulsTextId }) {
+            int from=FindBonfireRow(menu,text);
+            Need(previous>=0 && from>previous,"Unexpected bonfire row order.");
+            var row=menu.Enter[from]; menu.Enter.RemoveAt(from); menu.Enter.Insert(++previous,row);
+        }
+    }
+    static int FindBonfireRow(State menu,int text)
+    {
+        return menu.Enter.FindIndex(c => c.Bank==1 && c.Id==19 && Integer(c.Args[1])==text);
     }
     static byte[] QualityFlagTest(int flag,int value)
     {

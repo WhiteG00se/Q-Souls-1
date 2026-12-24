@@ -24,6 +24,8 @@
   - 85%, 50–55: Daggers, straight swords, curved swords, katanas, axes, whips, small shields
   - 88%, 60–66: Greatswords, curved greatswords, thrusting swords, hammers, spears, halberds, scythes, Dark Hand, medium shields
   - 91%, 70–77: Ultra greatswords, greataxes, great hammers, greatshields
+- Sell Items at every bonfire, with the native sell menu
+- Sell Duplicates at every bonfire: after a confirmation, sells extra copies of armor and shields, and weapons beyond two of each. The most upgraded copies and equipped items are kept
 - All shop prices reduced to 10%. Items sold more than 10 times by one merchant never resell for more than they cost
 - Harmful falls (5 m and higher) always deal the minimum of about 6% of max HP; bottomless pits still kill
 - Start menu opens with Equipment selected
