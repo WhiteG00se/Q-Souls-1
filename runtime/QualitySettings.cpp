@@ -44,6 +44,7 @@ uintptr_t pointer(uintptr_t address)
     uintptr_t result=0; readMemory(address,&result,sizeof(result)); return result;
 }
 #include "NewGameCycle.h"
+#include "Durability.h"
 volatile LONG *flagWord()
 {
     uintptr_t address=pointer(pointer(flagsGlobal));
@@ -92,7 +93,14 @@ void moveLimit(int direction)
 void moveSetting(int direction)
 {
     if (!selectedRow) { moveLimit(direction); return; }
-    if (selectedRow==3) { saveFailed=false; moveCycle(direction); return; }
+    if (selectedRow==4) { saveFailed=false; moveCycle(direction); return; }
+    if (selectedRow==3) {
+        bool enabled=direction>0;
+        if (enabled==durabilityRework.load()) return;
+        saveFailed=!saveSetting(L"Durability Rework",enabled);
+        if (!saveFailed) durabilityRework.store(enabled);
+        return;
+    }
     unsigned &current=selectedRow==1 ? fovDegrees : distancePercent;
     unsigned next=selectedRow==1 ? qualityNext(qualityFovDegrees,current,direction,qualityDefaultFov) :
         qualityNext(qualityDistances,current,direction,qualityDefaultDistance);
@@ -103,6 +111,7 @@ void moveSetting(int direction)
 }
 void loadCameraSettings()
 {
+    durabilityRework.store(GetPrivateProfileIntW(L"Quality",L"Durability Rework",0,settingsPath)==1);
     fovDegrees=GetPrivateProfileIntW(L"Quality",L"FOVDegrees",qualityDefaultFov,settingsPath);
     distancePercent=GetPrivateProfileIntW(L"Quality",L"CameraDistancePercent",qualityDefaultDistance,settingsPath);
     if (!qualityValid(qualityFovDegrees,fovDegrees)) fovDegrees=qualityDefaultFov;
@@ -115,16 +124,20 @@ BOOL qualityText(char *text,size_t capacity)
     bool show=editing;
     if (show) {
         const char *status=saveFailed ? "Could not save. Setting unchanged." :
+            selectedRow==3 ? "Normal hits and blocks cause no wear, even on Crystal weapons. "
+                "Acid stops at 1 durability. Special attacks still cost durability. "
+                "Sacrifice rings still break on death." :
             fpsStatus.load()<0 ? "FPS module failed. See .local/fps.log." :
             fpsStatus.load()==0 ? "FPS module is starting..." :
-            selectedRow==3 ? "Reload the area to fully apply." : "";
+            selectedRow==4 ? "Reload the area to fully apply." : "";
         char cycle[16]; cycleLabel(cycle,sizeof(cycle));
         unsigned fps=g_target_fps.load();
-        snprintf(text,capacity,"Q Souls\n\n%sFPS < %u%s >\n%sFOV (Y axis) < %u\xB0%s >\n%sCamera Distance < %u%%%s >\n%sNew Game < %s >%s%s",
+        snprintf(text,capacity,"Q Souls\n\n%sFPS < %u%s >\n%sFOV (Y axis) < %u\xB0%s >\n%sCamera Distance < %u%%%s >\n%sDurability Rework < %s >\n%sNew Game < %s >%s%s",
             selectedRow==0 ? "> " : "  ",fps,qualityDefaultLabel(fps,qualityDefaultFps),
             selectedRow==1 ? "> " : "  ",fovDegrees,qualityDefaultLabel(fovDegrees,qualityDefaultFov),
             selectedRow==2 ? "> " : "  ",distancePercent,qualityDefaultLabel(distancePercent,qualityDefaultDistance),
-            selectedRow==3 ? "> " : "  ",cycle,
+            selectedRow==3 ? "> " : "  ",durabilityRework.load() ? "On" : "Off (default)",
+            selectedRow==4 ? "> " : "  ",cycle,
             *status ? "\n\n" : "",status);
     }
     ReleaseSRWLockShared(&panelLock); return show;
@@ -159,7 +172,7 @@ void tickPanel(ULONGLONG now,volatile LONG *word,uintptr_t character,bool alive,
         if ((buttons&15) && now>=repeatAt) { pressed|=buttons&15; repeatAt=now+100; }
         if (buttons!=previousButtons) repeatAt=now+350;
         if ((pressed&3)==1 && selectedRow) { --selectedRow; saveFailed=false; }
-        if ((pressed&3)==2 && selectedRow<3) { ++selectedRow; saveFailed=false; }
+        if ((pressed&3)==2 && selectedRow<4) { ++selectedRow; saveFailed=false; }
         if ((pressed&12)==4) moveSetting(-1);
         if ((pressed&12)==8) moveSetting(1);
         if (pressed&16) { setFlag(word,doneFlag,true); endPanel(now); }
@@ -251,6 +264,8 @@ extern "C" DWORD initializeQualitySettings(const wchar_t *root,void (*log)(const
     loadCameraSettings();
     error=qualityCameraApply(&camera);
     if (error) { nativeRestoreCalls(&openingHook); return error; }
+    error=installDurability((BYTE *)GetModuleHandleW(nullptr));
+    if (error) { qualityCameraRestore(&camera); nativeRestoreCalls(&openingHook); return error; }
     setQualityOverlay(qualityText); setQualityFrame(presented);
     HANDLE thread=CreateThread(nullptr,0,startFps,nullptr,0,nullptr);
     if (!thread) { DWORD failure=GetLastError(); qualityCameraRestore(&camera); nativeRestoreCalls(&openingHook); return failure; }

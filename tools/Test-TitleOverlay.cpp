@@ -5,7 +5,7 @@
 
 static BOOL qualityVisible = FALSE;
 static BOOL testQuality(char *text, size_t capacity) {
-    snprintf(text, capacity, "Q Souls\n\n  FPS < 60 (default) >\n> FOV (Y axis) < 48\xB0 (default) >\n  Camera Distance < 100%% (default) >\n  New Game < NG+1 >");
+    snprintf(text, capacity, "Q Souls\n\n  FPS < 60 (default) >\n> FOV (Y axis) < 48\xB0 (default) >\n  Camera Distance < 100%% (default) >\n  Durability Rework < Off (default) >\n  New Game < NG+1 >");
     return qualityVisible;
 }
 static BOOL visible = TRUE;
@@ -82,7 +82,7 @@ static HRESULT pixels(IDXGISwapChain *chain, ID3D11Device *device,
     }
     *result = {0, desc.Width, 0, desc.Height, 0, 0, desc.Width, 0};
     UINT font=layout(desc.Width,desc.Height,true).font;
-    UINT headingBottom=(desc.Height-font*22)/2+font*3;
+    UINT headingBottom=(desc.Height-font*28)/2+font*3;
     for (UINT y = 0; y < desc.Height; ++y) {
         BYTE *row = (BYTE *)map.pData + y * map.RowPitch;
         for (UINT x = 0; x < desc.Width; ++x) if (row[x*4] || row[x*4+1] || row[x*4+2]) {
@@ -132,8 +132,8 @@ int wmain(int argc, wchar_t **argv)
     Com<ID3D11DeviceContext> context;
     CHECK(SUCCEEDED(D3D11CreateDevice(nullptr, D3D_DRIVER_TYPE_WARP, nullptr, 0, nullptr, 0,
                                      D3D11_SDK_VERSION, &device.p, nullptr, &context.p)), "software rendering device");
-    HWND window = CreateWindowExW(0, L"STATIC", L"Q Souls isolated overlay test", WS_OVERLAPPEDWINDOW,
-                                  0, 0, 640, 480, nullptr, nullptr, GetModuleHandleW(nullptr), nullptr);
+    HWND window = CreateWindowExW(0, L"STATIC", L"Q Souls isolated overlay test", WS_POPUP,
+                                  -32000, -32000, 640, 480, nullptr, nullptr, GetModuleHandleW(nullptr), nullptr);
     CHECK(window, "hidden test window");
     DXGI_SWAP_CHAIN_DESC desc = {};
     desc.BufferDesc.Width = 1920; desc.BufferDesc.Height = 1080;
@@ -285,7 +285,7 @@ int wmain(int argc, wchar_t **argv)
     }
     qualityVisible=TRUE; visible=FALSE;
     CHECK(SUCCEEDED(drawFrame(chain.p)),"reference panel preview");
-    CHECK(qualityRenderer.textWidth==27*26 && qualityRenderer.textHeight==22*26,"exact reference panel dimensions at 1080p");
+    CHECK(qualityRenderer.textWidth==27*26 && qualityRenderer.textHeight==28*26,"exact reference panel dimensions at 1080p");
     Pixels previewPixels;
     CHECK(SUCCEEDED(pixels(chain.p,device.p,context.p,&previewPixels,preview)),"export isolated reference-style preview");
     CHECK(previewPixels.goldCount>100 && abs((int)(previewPixels.goldMinX+previewPixels.goldMaxX)-1920)<=4,"gold headline is centered horizontally");

@@ -31,5 +31,6 @@
 - Harmful falls (5 m and higher) always deal the minimum of about 6% of max HP; bottomless pits still kill
 - Start menu opens with Equipment selected
 - Travel to Cursed Arena from Firelink Shrine
+- Durability Rework in Q Souls (off by default) removes normal hit and block wear. Acid stops at 1. Special attacks and sacrifice rings keep their costs. Includes Crystal weapons.
 - Bonfire Q Souls menu to change: FPS Cap, FOV (Y axis), Camera Distance and New Game cycle (NG to NG+6; keeps world progress, reload the area to fully apply)
 - FPS timing fixes: [DS1 FPS Unlock by zofrea1](https://github.com/zofrea1/DS1-FPS-Unlock-PTDE-Remastered), [MIT license](third_party/ds1-fps-unlock/LICENSE)
