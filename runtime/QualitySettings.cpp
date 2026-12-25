@@ -8,6 +8,7 @@
 #include "QualityModel.h"
 #include "QualityCamera.h"
 #include "NativeCalls.h"
+#include "LevelCap.h"
 #include "../third_party/ds1-fps-unlock/src/dsr/state.h"
 #include "../third_party/ds1-fps-unlock/src/dsr/profile.h"
 #include "../third_party/ds1-fps-unlock/src/dsr/patches.h"
@@ -15,6 +16,8 @@
 #include "../third_party/ds1-fps-unlock/src/common/log.h"
 
 namespace {
+constexpr int highestLevel=713;
+constexpr unsigned capRow=4, cycleRow=5;
 constexpr int requestFlag=70000980, doneFlag=70000981, readyFlag=70000983;
 NativeCalls openingHook;
 QualityCamera camera;
@@ -25,6 +28,9 @@ std::atomic<int> fpsStatus{0};
 std::atomic<bool> capturing{false};
 SRWLOCK panelLock=SRWLOCK_INIT;
 bool editing=false, saveFailed=false, renderOK=false;
+int editedCap=LevelCapDefault; // Only takes effect once confirmed.
+bool askingLower=false, lowerSelected=false; // The panel asks before lowering the player's level.
+int refundedSouls=0;
 HWND panelWindow;
 ULONGLONG lastFrame=0, captureUntil=0;
 uintptr_t lastFlags=0, lastCharacter=0;
@@ -90,10 +96,37 @@ void moveLimit(int direction)
     if (!saveSetting(L"FPSLimit",next)) { saveFailed=true; return; }
     saveFailed=false; g_target_fps.store(next);
 }
+void moveCap(int change)
+{
+    editedCap=nextLevelCap(editedCap,change,highestLevel); saveFailed=false;
+}
+void applyCap()
+{
+    saveFailed=!saveSetting(L"Level Cap",editedCap);
+    if (!saveFailed) InterlockedExchange(&levelCap,editedCap);
+}
+void confirmCap()
+{
+    if (!editedCap || playerLevel()<=editedCap) { applyCap(); return; }
+    refundedSouls=lowerLevel(editedCap,FALSE);
+    askingLower=refundedSouls>=0; lowerSelected=false; saveFailed=!askingLower;
+}
+void answerLower()
+{
+    askingLower=false;
+    if (!lowerSelected) return;
+    int previous=levelCap, chosen=editedCap;
+    applyCap();
+    if (saveFailed || lowerLevel(chosen,TRUE)>=0) return;
+    editedCap=previous; applyCap(); // The level stayed, so the old cap does too.
+    editedCap=chosen; saveFailed=true;
+}
+void selectRow(unsigned row) { selectedRow=row; saveFailed=false; editedCap=levelCap; }
 void moveSetting(int direction)
 {
     if (!selectedRow) { moveLimit(direction); return; }
-    if (selectedRow==4) { saveFailed=false; moveCycle(direction); return; }
+    if (selectedRow==cycleRow) { saveFailed=false; moveCycle(direction); return; }
+    if (selectedRow==capRow) { moveCap(direction*LevelCapStep); return; }
     if (selectedRow==3) {
         bool enabled=direction>0;
         if (enabled==durabilityRework.load()) return;
@@ -109,8 +142,10 @@ void moveSetting(int direction)
     saveFailed=false; current=next;
     if (selectedRow==1) qualityCameraFov(&camera,next); else qualityCameraDistance(&camera,next);
 }
-void loadCameraSettings()
+void loadSettings()
 {
+    int cap=GetPrivateProfileIntW(L"Quality",L"Level Cap",LevelCapDefault,settingsPath);
+    InterlockedExchange(&levelCap,cap<0 || cap>highestLevel ? LevelCapDefault : cap);
     durabilityRework.store(GetPrivateProfileIntW(L"Quality",L"Durability Rework",0,settingsPath)==1);
     fovDegrees=GetPrivateProfileIntW(L"Quality",L"FOVDegrees",qualityDefaultFov,settingsPath);
     distancePercent=GetPrivateProfileIntW(L"Quality",L"CameraDistancePercent",qualityDefaultDistance,settingsPath);
@@ -122,22 +157,32 @@ BOOL qualityText(char *text,size_t capacity)
 {
     AcquireSRWLockShared(&panelLock);
     bool show=editing;
-    if (show) {
+    if (show && askingLower) {
+        snprintf(text,capacity,"Level Cap\n\n%sNo\n%sYes\n\n"
+            "This lowers your Soul Level from %d to %d and refunds %d souls. You can't hold more than 999,999,999.\n\n"
+            "The points are taken from your highest stats. You can redistribute them for free with Level Up & Respec.",
+            lowerSelected ? "  " : "> ",lowerSelected ? "> " : "  ",playerLevel(),editedCap,refundedSouls);
+    } else if (show) {
         const char *status=saveFailed ? "Could not save. Setting unchanged." :
             selectedRow==3 ? "Normal hits and blocks cause no wear, even on Crystal weapons. "
                 "Acid stops at 1 durability. Special attacks still cost durability. "
                 "Sacrifice rings still break on death." :
             fpsStatus.load()<0 ? "FPS module failed. See .local/fps.log." :
             fpsStatus.load()==0 ? "FPS module is starting..." :
-            selectedRow==4 ? "Reload the area to fully apply." : "";
+            selectedRow==capRow ? editedCap!=levelCap ? "Not active yet. Press A or Enter to apply." :
+                "LB / RB or Page Down / Up change it by 100. The highest possible Soul Level is 713." :
+            selectedRow==cycleRow ? "Reload the area to fully apply." : "";
+        char cap[24]="None";
+        if (editedCap) snprintf(cap,sizeof(cap),"%d%s",editedCap,qualityDefaultLabel(editedCap,LevelCapDefault));
         char cycle[16]; cycleLabel(cycle,sizeof(cycle));
         unsigned fps=g_target_fps.load();
-        snprintf(text,capacity,"Q Souls\n\n%sFPS < %u%s >\n%sFOV (Y axis) < %u\xB0%s >\n%sCamera Distance < %u%%%s >\n%sDurability Rework < %s >\n%sNew Game < %s >%s%s",
+        snprintf(text,capacity,"Q Souls\n\n%sFPS < %u%s >\n%sFOV (Y axis) < %u\xB0%s >\n%sCamera Distance < %u%%%s >\n%sDurability Rework < %s >\n%sLevel Cap < %s >\n%sNew Game < %s >%s%s",
             selectedRow==0 ? "> " : "  ",fps,qualityDefaultLabel(fps,qualityDefaultFps),
             selectedRow==1 ? "> " : "  ",fovDegrees,qualityDefaultLabel(fovDegrees,qualityDefaultFov),
             selectedRow==2 ? "> " : "  ",distancePercent,qualityDefaultLabel(distancePercent,qualityDefaultDistance),
             selectedRow==3 ? "> " : "  ",durabilityRework.load() ? "On" : "Off (default)",
-            selectedRow==4 ? "> " : "  ",cycle,
+            selectedRow==capRow ? "> " : "  ",cap,
+            selectedRow==cycleRow ? "> " : "  ",cycle,
             *status ? "\n\n" : "",status);
     }
     ReleaseSRWLockShared(&panelLock); return show;
@@ -148,7 +193,7 @@ void presented(HWND window,BOOL success)
     panelWindow=window; lastFrame=GetTickCount64(); renderOK=success;
     ReleaseSRWLockExclusive(&panelLock);
 }
-void endPanel(ULONGLONG now) { editing=false; saveFailed=false; captureUntil=now+150; }
+void endPanel(ULONGLONG now) { editing=askingLower=saveFailed=false; captureUntil=now+150; }
 // This runs on the game's window thread; rendering reads a locked snapshot only.
 void tickPanel(ULONGLONG now,volatile LONG *word,uintptr_t character,bool alive,bool rendering,bool focused,unsigned buttons)
 {
@@ -165,17 +210,28 @@ void tickPanel(ULONGLONG now,volatile LONG *word,uintptr_t character,bool alive,
         endPanel(now); if (request) setFlag(word,doneFlag,true);
     }
     if (!editing && request && !flag(word,doneFlag) && alive && rendering) {
-        editing=true; saveFailed=false; selectedRow=0; previousButtons=buttons; repeatAt=now+350;
+        editing=true; selectRow(0); previousButtons=buttons; repeatAt=now+350;
     }
     if (editing && focused) {
         unsigned pressed=buttons&~previousButtons;
         if ((buttons&15) && now>=repeatAt) { pressed|=buttons&15; repeatAt=now+100; }
         if (buttons!=previousButtons) repeatAt=now+350;
-        if ((pressed&3)==1 && selectedRow) { --selectedRow; saveFailed=false; }
-        if ((pressed&3)==2 && selectedRow<4) { ++selectedRow; saveFailed=false; }
-        if ((pressed&12)==4) moveSetting(-1);
-        if ((pressed&12)==8) moveSetting(1);
-        if (pressed&16) { setFlag(word,doneFlag,true); endPanel(now); }
+        if (askingLower) {
+            if (pressed&3) lowerSelected=(pressed&3)==2;
+            if (pressed&16) askingLower=false;
+            else if (pressed&128) answerLower();
+        } else {
+            if ((pressed&3)==1 && selectedRow) selectRow(selectedRow-1);
+            if ((pressed&3)==2 && selectedRow<cycleRow) selectRow(selectedRow+1);
+            if ((pressed&12)==4) moveSetting(-1);
+            if ((pressed&12)==8) moveSetting(1);
+            if (selectedRow==capRow) {
+                if ((pressed&96)==32) moveCap(-LevelCapPage);
+                if ((pressed&96)==64) moveCap(LevelCapPage);
+                if (pressed&128) confirmCap();
+            }
+            if (pressed&16) { setFlag(word,doneFlag,true); endPanel(now); }
+        }
         previousButtons=buttons;
     }
     capturing.store(editing || now<captureUntil);
@@ -261,7 +317,7 @@ extern "C" DWORD initializeQualitySettings(const wchar_t *root,void (*log)(const
     if (error) { nativeRestoreCalls(&openingHook); return error; }
     error=qualityCameraPrepare(&camera,(BYTE *)GetModuleHandleW(nullptr));
     if (error) { nativeRestoreCalls(&openingHook); return error; }
-    loadCameraSettings();
+    loadSettings();
     error=qualityCameraApply(&camera);
     if (error) { nativeRestoreCalls(&openingHook); return error; }
     error=installDurability((BYTE *)GetModuleHandleW(nullptr));

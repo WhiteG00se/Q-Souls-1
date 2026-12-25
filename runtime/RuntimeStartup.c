@@ -144,6 +144,7 @@ BOOL replaceImport(void **slot, void *replacement)
 #include "ParamOverride.h"
 #include "SaveExtension.h"
 #include "RespecRuntime.h"
+#include "LowerLevel.h"
 #include "RiposteSpells.h"
 #include "SellDuplicates.h"
 #include "QualityInput.h"

@@ -226,7 +226,7 @@ struct Renderer {
         SIZE size = {};
         BOOL measured = GetTextExtentPoint32A(dc, contents, (int)strlen(contents), &size);
         UINT width = panel ? height * 27 : measured ? (UINT)size.cx + 4 : 0;
-        UINT rows = panel ? height * 28 : measured ? (UINT)size.cy + 2 : 0;
+        UINT rows = panel ? height * 31 : measured ? (UINT)size.cy + 2 : 0;
         BITMAPINFO info = {};
         info.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
         info.bmiHeader.biWidth = (LONG)width; info.bmiHeader.biHeight = -(LONG)rows;
@@ -266,14 +266,16 @@ struct Renderer {
                 rect.top=(LONG)height*5;
                 while (*body) {
                     const char *rowEnd=strchr(body,'\n'), *value=strchr(body,'<');
-                    if (!value || (rowEnd && value>=rowEnd)) {
+                    bool selected=body[0]=='>', row=selected || (body[0]==' ' && body[1]==' ');
+                    if (!value || (rowEnd && value>=rowEnd)) value=nullptr;
+                    if (!value && row) value=rowEnd ? rowEnd : body+strlen(body); // An answer has no value.
+                    if (!value) {
                         if (*body=='\n') { body++; rect.top+=(LONG)height; continue; }
                         SetTextColor(dc,RGB(255,255,255));
                         drawn=DrawTextA(dc,body,-1,&rect,DT_LEFT|DT_TOP|DT_NOPREFIX|DT_WORDBREAK)!=0 && drawn;
                         break;
                     }
-                    bool selected=body[0]=='>';
-                    if (selected || (body[0]==' ' && body[1]==' ')) body+=2;
+                    if (row) body+=2;
                     SetTextColor(dc,selected ? RGB(214,177,106) : RGB(255,255,255));
                     int labelLength=(int)(value-body);
                     while (labelLength>0 && body[labelLength-1]==' ') --labelLength;
@@ -282,7 +284,7 @@ struct Renderer {
                     labelBox.bottom=valueBox.bottom=rect.top+(LONG)height*2;
                     drawn=DrawTextA(dc,body,labelLength,&labelBox,DT_LEFT|DT_VCENTER|DT_SINGLELINE|DT_NOPREFIX)!=0 && drawn;
                     int valueLength=rowEnd ? (int)(rowEnd-value) : (int)strlen(value);
-                    drawn=DrawTextA(dc,value,valueLength,&valueBox,DT_RIGHT|DT_VCENTER|DT_SINGLELINE|DT_NOPREFIX)!=0 && drawn;
+                    if (valueLength) drawn=DrawTextA(dc,value,valueLength,&valueBox,DT_RIGHT|DT_VCENTER|DT_SINGLELINE|DT_NOPREFIX)!=0 && drawn;
                     rect.top+=(LONG)height*3;
                     if (!rowEnd) break;
                     body=rowEnd+1;

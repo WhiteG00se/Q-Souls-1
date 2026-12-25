@@ -108,6 +108,9 @@ unsigned qualityButtons(void)
     if (qualityRealKey(VK_LEFT) & 0x8000) buttons |= 4;
     if (qualityRealKey(VK_RIGHT) & 0x8000) buttons |= 8;
     if ((qualityRealKey(VK_ESCAPE) | qualityRealKey(VK_BACK) | qualityRealKey('Q')) & 0x8000) buttons |= 16;
+    if (qualityRealKey(VK_NEXT) & 0x8000) buttons |= 32;
+    if (qualityRealKey(VK_PRIOR) & 0x8000) buttons |= 64;
+    if ((qualityRealKey(VK_RETURN) | qualityRealKey('E')) & 0x8000) buttons |= 128;
     for (DWORD user = 0; user < 4; ++user) {
         XINPUT_STATE state;
         if (qualityRealXInput(user, &state)) continue;
@@ -117,6 +120,9 @@ unsigned qualityButtons(void)
         if ((b & XINPUT_GAMEPAD_DPAD_LEFT) || state.Gamepad.sThumbLX < -20000) buttons |= 4;
         if ((b & XINPUT_GAMEPAD_DPAD_RIGHT) || state.Gamepad.sThumbLX > 20000) buttons |= 8;
         if (b & XINPUT_GAMEPAD_B) buttons |= 16;
+        if (b & XINPUT_GAMEPAD_LEFT_SHOULDER) buttons |= 32;
+        if (b & XINPUT_GAMEPAD_RIGHT_SHOULDER) buttons |= 64;
+        if (b & XINPUT_GAMEPAD_A) buttons |= 128;
     }
     return buttons;
 }

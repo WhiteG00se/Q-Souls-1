@@ -3,6 +3,7 @@
 #include "NativeCalls.h"
 
 // Only native Level Up call sites are changed. No rendering or input hooks.
+volatile LONG levelCap; // Set in the Q Souls menu; 0 means no cap.
 static uintptr_t respecDataGlobal, respecWorldGlobal;
 static void (*respecNativeCommit)(void *, const int *);
 static int (*respecNativePrice)(int);
@@ -147,13 +148,15 @@ static BOOL respecDraftFromNative(void *context, RespecDraft *draft)
         !respecRead(address + 0x2a0, &souls, 4) || souls < 0 || !respecBegin(draft, original, level) ||
         !respecRead(address + 0x270, draft->values, sizeof(draft->values))) return FALSE;
     draft->souls = souls; draft->price = respecNativePrice;
+    // Characters above the cap can still redistribute their points.
+    if (levelCap) draft->maxLevel = max(level, levelCap);
     int net = 0;
     for (int i = 0; i < 8; ++i) {
         if (draft->values[i] < RESPEC_MIN || draft->values[i] > RESPEC_MAX) return FALSE;
         net += draft->values[i] - original[i];
     }
     draft->purchased = net > 0 ? net : 0; draft->freePoints = net < 0 ? -net : 0;
-    if (level > 713 - draft->purchased) return FALSE;
+    if (level > draft->maxLevel - draft->purchased) return FALSE;
     for (int i = 1; i <= draft->purchased; ++i) {
         int price = draft->price(level + i);
         if (price <= 0 || draft->cost > INT_MAX - price) return FALSE;

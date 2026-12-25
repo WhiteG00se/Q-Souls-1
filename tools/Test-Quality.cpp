@@ -5,6 +5,14 @@
 extern "C" void setQualityOverlay(BOOL (*)(char *, size_t)) {}
 extern "C" void setQualityFrame(void (*)(HWND, BOOL)) {}
 extern "C" unsigned qualityButtons(void) { return 0; }
+extern "C" { volatile LONG levelCap; }
+static int testPlayerLevel=120, lowerings, refund=5000;
+extern "C" int playerLevel(void) { return testPlayerLevel; }
+extern "C" int lowerLevel(int cap, BOOL apply)
+{
+    if (apply && refund>=0) { testPlayerLevel=cap; ++lowerings; }
+    return refund;
+}
 extern "C" BOOL qualityInputHealthy(void) { return TRUE; }
 extern "C" DWORD initializeQualityInput(void) { return ERROR_SUCCESS; }
 #define CHECK(x, message) do { if (!(x)) { fprintf(stderr,"FAIL: %s (%d)\n",message,__LINE__); return 1; } } while(0)
@@ -126,17 +134,22 @@ int wmain(int argc, wchar_t **argv)
     CHECK(clock.sample(2200,900,30)==2800 && clock.sample(2800,900,30)==3100,"30 transition continuous");
     CHECK(clock.sample(3000,2900,240)==3000,"game clock reset reanchors");
     CHECK(qualityDefaultFps==60 && !qualityValidFps(240) && !qualityValidFps(999),"default and invalid saved value");
+    int cap=1;
+    for (int expected : {5,10,15}) { cap=nextLevelCap(cap,5,713); CHECK(cap==expected,"cap steps of 5"); }
+    CHECK(nextLevelCap(5,-5,713)==1 && nextLevelCap(1,-5,713)==1 && nextLevelCap(60,-100,713)==1,"lowest cap");
+    CHECK(nextLevelCap(710,5,713)==0 && nextLevelCap(615,100,713)==0 && nextLevelCap(610,100,713)==710,"no cap above the highest level");
+    CHECK(nextLevelCap(0,5,713)==0 && nextLevelCap(0,-5,713)==710 && nextLevelCap(0,-100,713)==615 && nextLevelCap(0,-5,838)==835,"back from no cap");
     CreateDirectoryW(argv[2], nullptr);
     CHECK(swprintf(settingsPath,MAX_PATH,L"%ls\\quality.ini",argv[2])>0,"fixture settings path");
     CHECK(GetPrivateProfileIntW(L"Quality",L"FPSLimit",qualityDefaultFps,settingsPath)==60,"fresh FPS setting defaults to 60");
     CHECK(saveSetting(L"FOVPercent",125) && saveSetting(L"CameraDistancePercent",95),"legacy settings fixture");
-    loadCameraSettings();
+    loadSettings();
     CHECK(fovDegrees==48 && distancePercent==100 && fovTarget(params+5,1)==48.0f,"legacy FOV units and invalid distance fall back to defaults");
     CHECK(saveSetting(L"FOVDegrees",64) && saveSetting(L"CameraDistancePercent",275),"write new saved camera units");
-    loadCameraSettings();
+    loadSettings();
     CHECK(fovDegrees==64 && distancePercent==275 && fovTarget(params+5,1)==64.0f && distanceTarget(params,1)==11.0f,"saved settings reload and apply with new units");
     CHECK(saveSetting(L"FOVDegrees",48) && saveSetting(L"CameraDistancePercent",100),"restore fixture defaults");
-    loadCameraSettings();
+    loadSettings();
     volatile LONG word=0; fpsStatus.store(1); g_target_fps.store(120);
     auto tick=[&](ULONGLONG now,unsigned buttons,bool alive=true,bool healthy=true,bool focused=true,uintptr_t character=42) {
         tickPanel(now,&word,character,alive,healthy,focused,buttons);
@@ -186,7 +199,28 @@ int wmain(int argc, wchar_t **argv)
     tick(2161,0); tick(2162,4);
     CHECK(!durabilityRework,"restore normal wear");
     tick(2161,0); tick(2162,2);
-    CHECK(selectedRow==4 && qualityText(text,sizeof(text)) && strstr(text,"> New Game < - >") && strstr(text,"Reload the area"),"cycle unavailable without a loaded character");
+    CHECK(selectedRow==capRow && levelCap==100 && qualityText(text,sizeof(text)) && strstr(text,"> Level Cap < 100 (default) >"),"cap defaults to 100");
+    auto tap=[&](unsigned button) { tick(2161,0); tick(2162,button); return qualityText(text,sizeof(text)); };
+    auto savedCap=[&]() { return (int)GetPrivateProfileIntW(L"Quality",L"Level Cap",-1,settingsPath); };
+    CHECK(tap(8) && tap(64) && strstr(text,"Level Cap < 205 >") && strstr(text,"Not active yet") && levelCap==100 && savedCap()==-1,"changes wait for confirmation");
+    tap(1); tap(2);
+    CHECK(tap(0) && strstr(text,"Level Cap < 100 (default) >"),"leaving the row discards an unconfirmed cap");
+    CHECK(tap(64) && tap(128) && levelCap==200 && savedCap()==200 && !askingLower && !lowerings,"confirm a cap above the player's level");
+    CHECK(tap(32) && tap(128) && askingLower && strstr(text,"> No\n  Yes") && strstr(text,"from 120 to 100 and refunds 5000 souls") && levelCap==200,"ask before lowering, starting at No");
+    CHECK(tap(128) && !askingLower && !lowerings && levelCap==200 && editedCap==100,"No changes nothing");
+    CHECK(tap(128) && tap(2) && tap(16) && !askingLower && editing && !lowerings && levelCap==200,"Back changes nothing");
+    swprintf(settingsPath,MAX_PATH,L"%ls\\missing\\quality.ini",argv[2]);
+    CHECK(tap(128) && tap(2) && tap(128) && saveFailed && !lowerings && levelCap==200,"failed save doesn't lower the level");
+    wcscpy(settingsPath,saved);
+    CHECK(tap(128) && tap(2),"prompt"); refund=-1;
+    CHECK(tap(128) && saveFailed && !lowerings && levelCap==200 && savedCap()==200,"cap unchanged when lowering became impossible"); refund=5000;
+    CHECK(tap(128) && tap(2) && strstr(text,"  No\n> Yes") && tap(128) && lowerings==1 && testPlayerLevel==100 && levelCap==100 && savedCap()==100,"Yes lowers the level");
+    for (int i=0;i<7;++i) tap(64);
+    CHECK(strstr(text,"Level Cap < None >") && tap(128) && !levelCap && savedCap()==0,"no cap");
+    loadSettings(); CHECK(!levelCap,"no cap reloads");
+    CHECK(saveSetting(L"Level Cap",714),"invalid cap fixture"); loadSettings(); CHECK(levelCap==100,"invalid cap falls back to default");
+    tick(2161,0); tick(2162,2);
+    CHECK(selectedRow==cycleRow && qualityText(text,sizeof(text)) && strstr(text,"> New Game < - >") && strstr(text,"Reload the area"),"cycle unavailable without a loaded character");
     BYTE gameData[0x80]={}, session[0xb90]={};
     *(BYTE **)gameDataGlobal=gameData; *(BYTE **)sessionGlobal=session;
     int &clearCount=*(int *)(gameData+0x78);
@@ -197,7 +231,7 @@ int wmain(int argc, wchar_t **argv)
     clearCount=7; press(8); CHECK(clearCount==7,"native NG+7 is kept"); press(4); CHECK(clearCount==6,"left lowers cycle");
     session[0xb88]=1; press(4);
     CHECK(clearCount==6 && qualityText(text,sizeof(text)) && strstr(text,"New Game < NG+6 >"),"another player's world shows the host's cycle read-only");
-    press(1); press(1); press(1); CHECK(selectedRow==1,"return to FOV");
+    press(1); press(1); press(1); press(1); CHECK(selectedRow==1,"return to FOV");
     fpsStatus.store(-1); tick(2163,0); tick(2164,8);
     CHECK(fovDegrees==56,"camera controls remain independent of FPS module failure"); fpsStatus.store(1);
     tick(2165,0); tick(2170,16);

@@ -16,9 +16,10 @@ void qualityTick(void) { ++ticks; }
 #define CHECK(x,m) do { if(!(x)){fprintf(stderr,"FAIL: %s (%d)\n",m,__LINE__);return 1;} }while(0)
 static SHORT WINAPI key(int code) { return code==VK_LEFT || code==VK_F12 ? (SHORT)0x8001 : 0; }
 static BOOL WINAPI keys(PBYTE state) { memset(state,0x80,256);return TRUE; }
+static WORD padButtons=XINPUT_GAMEPAD_DPAD_RIGHT;
 static DWORD WINAPI pad(DWORD user,XINPUT_STATE *state) {
     if(user) return ERROR_DEVICE_NOT_CONNECTED;
-    memset(state,0,sizeof(*state)); state->dwPacketNumber=17; state->Gamepad.sThumbRX=12345; state->Gamepad.sThumbRY=-23456; state->Gamepad.wButtons=XINPUT_GAMEPAD_DPAD_RIGHT;return ERROR_SUCCESS;
+    memset(state,0,sizeof(*state)); state->dwPacketNumber=17; state->Gamepad.sThumbRX=12345; state->Gamepad.sThumbRY=-23456; state->Gamepad.wButtons=padButtons;return ERROR_SUCCESS;
 }
 static BOOL WINAPI peek(LPMSG msg,HWND w,UINT min,UINT max,UINT remove) {
     (void)w;(void)min;(void)max;(void)remove; memset(msg,0,sizeof(*msg));msg->message=WM_KEYDOWN;msg->wParam=VK_LEFT;return TRUE;
@@ -42,6 +43,9 @@ int main(void)
     CHECK(!qualityXInput(0,&controller) && !controller.Gamepad.wButtons && controller.dwPacketNumber==17 && controller.Gamepad.sThumbRX==12345 && controller.Gamepad.sThumbRY==-23456,"camera right stick passes through while menu buttons are captured");
     CHECK(qualityPeek(&message,NULL,0,0,PM_REMOVE) && message.message==WM_NULL && ticks==2,"active window messages consumed");
     CHECK(qualityButtons()==12,"panel reads original keyboard/controller input despite capture");
+    padButtons=XINPUT_GAMEPAD_LEFT_SHOULDER; CHECK(qualityButtons()==(4|32),"left shoulder");
+    padButtons=XINPUT_GAMEPAD_RIGHT_SHOULDER|XINPUT_GAMEPAD_A; CHECK(qualityButtons()==(4|64|128),"right shoulder and confirm");
+    padButtons=XINPUT_GAMEPAD_DPAD_RIGHT;
     void *table[11]={0};table[9]=(void *)deviceState;table[10]=(void *)deviceData;void **device=table;
     CHECK(qualityHookInput(table+9,(void *)qualityDeviceState) && qualityHookInput(table+10,(void *)qualityDeviceData),"mock DirectInput capture installed");
     CHECK(SUCCEEDED(qualityDeviceState(&device,sizeof(state),state)) && state[1]==0 && state[0x58]==0x81,"active DirectInput state filtered");

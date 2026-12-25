@@ -285,7 +285,7 @@ int wmain(int argc, wchar_t **argv)
     }
     qualityVisible=TRUE; visible=FALSE;
     CHECK(SUCCEEDED(drawFrame(chain.p)),"reference panel preview");
-    CHECK(qualityRenderer.textWidth==27*26 && qualityRenderer.textHeight==28*26,"exact reference panel dimensions at 1080p");
+    CHECK(qualityRenderer.textWidth==27*26 && qualityRenderer.textHeight==31*26,"exact reference panel dimensions at 1080p");
     Pixels previewPixels;
     CHECK(SUCCEEDED(pixels(chain.p,device.p,context.p,&previewPixels,preview)),"export isolated reference-style preview");
     CHECK(previewPixels.goldCount>100 && abs((int)(previewPixels.goldMinX+previewPixels.goldMaxX)-1920)<=4,"gold headline is centered horizontally");

@@ -5,7 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 static void logMessage(const char *message) { (void)message; }
-#include "../runtime/RespecRuntime.h"
+#include "../runtime/LowerLevel.h"
 #define CHECK(ok, message) do { if (!(ok)) { fprintf(stderr, "FAIL: %s (line %d)\n", message, __LINE__); return 1; } } while (0)
 static BYTE player[0x100], context[0x2c0], manager[0x20], world[0x80], character[0x400];
 static uintptr_t managerPointer = (uintptr_t)manager, worldPointer = (uintptr_t)world;
@@ -152,6 +152,26 @@ int wmain(int argc, wchar_t **argv)
     CHECK(!labelVisible && !valueVisible && valueWrites == writesBefore, "invalid character state hides row"); loaded = TRUE;
     mode = 0; respecAdjustNative(context, 1); respecArrowsNative(context, &left, &right);
     CHECK(fallbackAdjust == 1 && fallbackArrows == 1 && respecChangedNative(context) && fallbackChanged == 1, "other native menu modes delegate unchanged"); mode = 1;
+
+    // Level Cap
+    for (int i = 0; i < 8; ++i) put(player, fields[i], i == 2 ? 30 : i == 5 ? 29 : 10);
+    put(player, 0x90, 40); put(player, 0x94, 1000); put(player, 0x98, 123456); put(player, 0x80, 77); put(player, 0x84, 3);
+    levelCap = 41; openScreen(); selected = 0; put(player, 0x94, 1000000); openScreen();
+    respecAdjustNative(context, 1); respecAdjustNative(context, 1);
+    CHECK(readInt(context, 0x294) == 41, "no purchase above the Level Cap");
+    levelCap = 20; openScreen(); respecAdjustNative(context, 1);
+    CHECK(readInt(context, 0x294) == 40 && readInt(context, 0x270) == 10, "no purchase while above the Level Cap");
+    selected = 2; respecAdjustNative(context, 0); selected = 0; respecAdjustNative(context, 1);
+    CHECK(readInt(context, 0x270) == 11 && respecChangedNative(context), "free redistribution above the Level Cap");
+    levelCap = 0; put(player, 0x94, 1000);
+    CHECK(playerLevel() == 40 && lowerLevel(40, TRUE) == -1 && lowerLevel(0, TRUE) == -1, "nothing to lower");
+    committed = commits;
+    CHECK(lowerLevel(37, FALSE) == (38 + 39 + 40) * 100 && commits == committed && readInt(player, 0x90) == 40, "refund preview changes nothing");
+    CHECK(lowerLevel(37, TRUE) == 11700 && playerLevel() == 37 && readInt(player, 0x94) == 12700, "level lowered and souls refunded");
+    CHECK(readInt(player, 0x50) == 28 && readInt(player, 0x88) == 28 && readInt(player, 0x40) == 10, "points taken from the highest stats");
+    CHECK(readInt(player, 0x80) == 77 && readInt(player, 0x84) == 3 && readInt(player, 0x98) == 123456, "humanity and total souls preserved");
+    put(player, 0x94, 999999000);
+    CHECK(lowerLevel(36, TRUE) == 999 && readInt(player, 0x94) == 999999999, "refund stops at the soul limit");
 
     RespecDraft draft; int base[] = {12,10,10,10,10,10,10,10};
     CHECK(respecBegin(&draft, base, 1), "model fixture"); draft.price = excessivePrice; draft.souls = INT_MAX;

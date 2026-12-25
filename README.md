@@ -32,5 +32,6 @@
 - Start menu opens with Equipment selected
 - Travel to Cursed Arena from Firelink Shrine
 - Durability Rework in Q Souls (off by default) removes normal hit and block wear. Acid stops at 1. Special attacks and sacrifice rings keep their costs. Includes Crystal weapons.
-- Bonfire Q Souls menu to change: FPS Cap, FOV (Y axis), Camera Distance and New Game cycle (NG to NG+6; keeps world progress, reload the area to fully apply)
+- Bonfire Q Souls menu to change: FPS Cap, FOV (Y axis), Camera Distance, Level Cap and New Game cycle (NG to NG+6; keeps world progress, reload the area to fully apply)
+- Level Cap in Q Souls (default 100): steps of 5, or 100 with LB / RB or Page Down / Up, up to "None" (the game ends at SL 713). Press A or Enter to apply. If your level is above it, you are asked first, then lowered and refunded the souls
 - FPS timing fixes: [DS1 FPS Unlock by zofrea1](https://github.com/zofrea1/DS1-FPS-Unlock-PTDE-Remastered), [MIT license](third_party/ds1-fps-unlock/LICENSE)

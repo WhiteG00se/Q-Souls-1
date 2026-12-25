@@ -5,23 +5,23 @@
 #include <string.h>
 #include <limits.h>
 
-enum { RESPEC_STATS = 8, RESPEC_MIN = 10, RESPEC_MAX = 99 };
+enum { RESPEC_STATS = 8, RESPEC_MIN = 10, RESPEC_MAX = 99, RESPEC_MAX_LEVEL = 713 };
 typedef struct {
     int original[RESPEC_STATS], values[RESPEC_STATS];
-    int level, selected, freePoints;
+    int level, maxLevel, selected, freePoints;
     int purchased, souls, cost;
     int (*price)(int);
 } RespecDraft;
 
 static inline int respecBegin(RespecDraft *draft, const int *base, int level)
 {
-    if (level < 1 || level > 713) return 0;
+    if (level < 1 || level > RESPEC_MAX_LEVEL) return 0;
     for (int i = 0; i < RESPEC_STATS; ++i)
         if (base[i] < RESPEC_MIN || base[i] > RESPEC_MAX) return 0;
     memset(draft, 0, sizeof(*draft));
     memcpy(draft->original, base, sizeof(draft->original));
     memcpy(draft->values, base, sizeof(draft->values));
-    draft->level = level;
+    draft->level = level; draft->maxLevel = RESPEC_MAX_LEVEL;
     return 1;
 }
 static inline void respecMove(RespecDraft *draft, int direction)
@@ -35,7 +35,7 @@ static inline int respecAdjust(RespecDraft *draft, int direction)
     int delta = direction < 0 ? -1 : 1;
     int net = draft->purchased - draft->freePoints + delta;
     int purchased = net > 0 ? net : 0, cost = 0;
-    if (draft->level > 713 - purchased) return 0;
+    if (draft->level > draft->maxLevel - purchased) return 0;
     for (int i = 1; i <= purchased; ++i) {
         int price = draft->price ? draft->price(draft->level + i) : 0;
         if (price <= 0 || cost > INT_MAX - price) return 0;
@@ -54,7 +54,7 @@ static inline int respecCanCommit(const RespecDraft *draft, const int *base, int
         if (draft->values[i] < RESPEC_MIN || draft->values[i] > RESPEC_MAX) return 0;
         sum += draft->values[i] - draft->original[i];
     }
-    if (sum != draft->purchased || draft->purchased < 0 || level > 713 - draft->purchased) return 0;
+    if (sum != draft->purchased || draft->purchased < 0 || level > draft->maxLevel - draft->purchased) return 0;
     int cost = 0;
     for (int i = 1; i <= draft->purchased; ++i) {
         int price = draft->price ? draft->price(level + i) : 0;
