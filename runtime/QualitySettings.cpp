@@ -17,7 +17,7 @@
 
 namespace {
 constexpr int highestLevel=713;
-constexpr unsigned capRow=4, cycleRow=5;
+constexpr unsigned auraRow=4, capRow=5, cycleRow=6;
 constexpr int requestFlag=70000980, doneFlag=70000981, readyFlag=70000983;
 NativeCalls openingHook;
 QualityCamera camera;
@@ -51,6 +51,7 @@ uintptr_t pointer(uintptr_t address)
 }
 #include "NewGameCycle.h"
 #include "Durability.h"
+#include "AuraEffects.h"
 volatile LONG *flagWord()
 {
     uintptr_t address=pointer(pointer(flagsGlobal));
@@ -127,11 +128,12 @@ void moveSetting(int direction)
     if (!selectedRow) { moveLimit(direction); return; }
     if (selectedRow==cycleRow) { saveFailed=false; moveCycle(direction); return; }
     if (selectedRow==capRow) { moveCap(direction*LevelCapStep); return; }
-    if (selectedRow==3) {
+    if (selectedRow==3 || selectedRow==auraRow) {
         bool enabled=direction>0;
-        if (enabled==durabilityRework.load()) return;
-        saveFailed=!saveSetting(L"Durability Rework",enabled);
-        if (!saveFailed) durabilityRework.store(enabled);
+        std::atomic<bool> &setting=selectedRow==3 ? durabilityRework : hideAuras;
+        if (enabled==setting.load()) return;
+        saveFailed=!saveSetting(selectedRow==3 ? L"Durability Rework" : L"Hide Aura Effects",enabled);
+        if (!saveFailed) setting.store(enabled);
         return;
     }
     unsigned &current=selectedRow==1 ? fovDegrees : distancePercent;
@@ -147,6 +149,7 @@ void loadSettings()
     int cap=GetPrivateProfileIntW(L"Quality",L"Level Cap",LevelCapDefault,settingsPath);
     InterlockedExchange(&levelCap,cap<0 || cap>highestLevel ? LevelCapDefault : cap);
     durabilityRework.store(GetPrivateProfileIntW(L"Quality",L"Durability Rework",0,settingsPath)==1);
+    hideAuras.store(GetPrivateProfileIntW(L"Quality",L"Hide Aura Effects",1,settingsPath)!=0);
     fovDegrees=GetPrivateProfileIntW(L"Quality",L"FOVDegrees",qualityDefaultFov,settingsPath);
     distancePercent=GetPrivateProfileIntW(L"Quality",L"CameraDistancePercent",qualityDefaultDistance,settingsPath);
     if (!qualityValid(qualityFovDegrees,fovDegrees)) fovDegrees=qualityDefaultFov;
@@ -167,6 +170,8 @@ BOOL qualityText(char *text,size_t capacity)
             selectedRow==3 ? "Normal hits and blocks cause no wear, even on Crystal weapons. "
                 "Acid stops at 1 durability. Special attacks still cost durability. "
                 "Sacrifice rings still break on death." :
+            selectedRow==auraRow ? "Hides the glow of rings, gear and buffs around your character. "
+                "Icons, weapon buffs and ailments stay visible." :
             fpsStatus.load()<0 ? "FPS module failed. See .local/fps.log." :
             fpsStatus.load()==0 ? "FPS module is starting..." :
             selectedRow==capRow ? editedCap!=levelCap ? "Not active yet. Press A or Enter to apply." :
@@ -176,11 +181,12 @@ BOOL qualityText(char *text,size_t capacity)
         if (editedCap) snprintf(cap,sizeof(cap),"%d%s",editedCap,qualityDefaultLabel(editedCap,LevelCapDefault));
         char cycle[16]; cycleLabel(cycle,sizeof(cycle));
         unsigned fps=g_target_fps.load();
-        snprintf(text,capacity,"Q Souls\n\n%sFPS < %u%s >\n%sFOV (Y axis) < %u\xB0%s >\n%sCamera Distance < %u%%%s >\n%sDurability Rework < %s >\n%sLevel Cap < %s >\n%sNew Game < %s >%s%s",
+        snprintf(text,capacity,"Q Souls\n\n%sFPS < %u%s >\n%sFOV (Y axis) < %u\xB0%s >\n%sCamera Distance < %u%%%s >\n%sDurability Rework < %s >\n%sHide Aura Effects < %s >\n%sLevel Cap < %s >\n%sNew Game < %s >%s%s",
             selectedRow==0 ? "> " : "  ",fps,qualityDefaultLabel(fps,qualityDefaultFps),
             selectedRow==1 ? "> " : "  ",fovDegrees,qualityDefaultLabel(fovDegrees,qualityDefaultFov),
             selectedRow==2 ? "> " : "  ",distancePercent,qualityDefaultLabel(distancePercent,qualityDefaultDistance),
             selectedRow==3 ? "> " : "  ",durabilityRework.load() ? "On" : "Off (default)",
+            selectedRow==auraRow ? "> " : "  ",hideAuras.load() ? "On (default)" : "Off",
             selectedRow==capRow ? "> " : "  ",cap,
             selectedRow==cycleRow ? "> " : "  ",cycle,
             *status ? "\n\n" : "",status);
@@ -321,6 +327,7 @@ extern "C" DWORD initializeQualitySettings(const wchar_t *root,void (*log)(const
     error=qualityCameraApply(&camera);
     if (error) { nativeRestoreCalls(&openingHook); return error; }
     error=installDurability((BYTE *)GetModuleHandleW(nullptr));
+    if (!error) error=installAuraEffects((BYTE *)GetModuleHandleW(nullptr));
     if (error) { qualityCameraRestore(&camera); nativeRestoreCalls(&openingHook); return error; }
     setQualityOverlay(qualityText); setQualityFrame(presented);
     HANDLE thread=CreateThread(nullptr,0,startFps,nullptr,0,nullptr);

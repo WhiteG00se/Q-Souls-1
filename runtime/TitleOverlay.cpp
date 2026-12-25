@@ -226,7 +226,7 @@ struct Renderer {
         SIZE size = {};
         BOOL measured = GetTextExtentPoint32A(dc, contents, (int)strlen(contents), &size);
         UINT width = panel ? height * 27 : measured ? (UINT)size.cx + 4 : 0;
-        UINT rows = panel ? height * 31 : measured ? (UINT)size.cy + 2 : 0;
+        UINT rows = panel ? height * 34 : measured ? (UINT)size.cy + 2 : 0;
         BITMAPINFO info = {};
         info.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
         info.bmiHeader.biWidth = (LONG)width; info.bmiHeader.biHeight = -(LONG)rows;

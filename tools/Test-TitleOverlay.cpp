@@ -5,7 +5,8 @@
 
 static BOOL qualityVisible = FALSE;
 static BOOL testQuality(char *text, size_t capacity) {
-    snprintf(text, capacity, "Q Souls\n\n  FPS < 60 (default) >\n> FOV (Y axis) < 48\xB0 (default) >\n  Camera Distance < 100%% (default) >\n  Durability Rework < Off (default) >\n  New Game < NG+1 >");
+    snprintf(text, capacity, "Q Souls\n\n  FPS < 60 (default) >\n> FOV (Y axis) < 48\xB0 (default) >\n  Camera Distance < 100%% (default) >\n  Durability Rework < On >\n  Hide Aura Effects < On (default) >\n  Level Cap < 100 (default) >\n  New Game < NG+1 >\n\n"
+        "Normal hits and blocks cause no wear, even on Crystal weapons. Acid stops at 1 durability. Special attacks still cost durability. Sacrifice rings still break on death.");
     return qualityVisible;
 }
 static BOOL visible = TRUE;
@@ -285,7 +286,7 @@ int wmain(int argc, wchar_t **argv)
     }
     qualityVisible=TRUE; visible=FALSE;
     CHECK(SUCCEEDED(drawFrame(chain.p)),"reference panel preview");
-    CHECK(qualityRenderer.textWidth==27*26 && qualityRenderer.textHeight==31*26,"exact reference panel dimensions at 1080p");
+    CHECK(qualityRenderer.textWidth==27*26 && qualityRenderer.textHeight==34*26,"exact reference panel dimensions at 1080p");
     Pixels previewPixels;
     CHECK(SUCCEEDED(pixels(chain.p,device.p,context.p,&previewPixels,preview)),"export isolated reference-style preview");
     CHECK(previewPixels.goldCount>100 && abs((int)(previewPixels.goldMinX+previewPixels.goldMaxX)-1920)<=4,"gold headline is centered horizontally");

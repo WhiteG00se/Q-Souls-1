@@ -50,6 +50,19 @@ int wmain(int argc, wchar_t **argv)
     *(int *)(item+0x14)=0;
     CHECK(!setDurability(bag,0,0),"broken stays broken");
     durabilityRework=false;
+    CHECK(!installAuraEffects(fixture),"validate and install aura call on fixture");
+    static int shown; static BYTE world[0x70], character[0x400], *worldPointer=world;
+    static int lastArguments;
+    auraCalls.target=(BYTE *)+[](BYTE *,int,int,int,int,int,int,int,int,int endSfx,int endSound,BYTE silent) {
+        ++shown; lastArguments=endSfx*100+endSound*10+silent;
+    };
+    *(BYTE **)(world+0x68)=character; worldGlobal=(uintptr_t)&worldPointer;
+    auto show=[&](BYTE *slots,int visual) { shown=0; refreshVisual(slots,visual,1,2,3,4,5,6,7,8,9,1); return shown==1; };
+    CHECK(!show(character+0x388,75) && !show(character+0x388,71) && !show(character+0x388,237),"ring glow hidden on the player");
+    CHECK(show(character+0x388,2) && show(character+0x388,28) && show(character+0x388,157) && show(character+0x388,95),"ailments, weapon buffs, curse and Chameleon stay");
+    CHECK(lastArguments==891,"all native arguments forwarded");
+    CHECK(show(character,75),"other characters keep their glow");
+    hideAuras=false; CHECK(show(character+0x388,75),"glow shown when turned off"); hideAuras=true;
     CHECK(resolveMenu(fixture)==ERROR_SUCCESS,"native opening signatures and original flag-manager reference validated");
     CHECK(qualityCameraPrepare(&camera,fixture)==ERROR_SUCCESS,"installed camera target instructions validated");
     CHECK(qualityCameraApply(&camera)==ERROR_SUCCESS && camera.applied==2,"both private camera sites patched");
@@ -199,6 +212,12 @@ int wmain(int argc, wchar_t **argv)
     tick(2161,0); tick(2162,4);
     CHECK(!durabilityRework,"restore normal wear");
     tick(2161,0); tick(2162,2);
+    CHECK(selectedRow==auraRow && hideAuras && qualityText(text,sizeof(text)) && strstr(text,"> Hide Aura Effects < On (default) >") && strstr(text,"around your character"),"auras hidden by default");
+    tick(2161,0); tick(2162,4);
+    CHECK(!hideAuras && !GetPrivateProfileIntW(L"Quality",L"Hide Aura Effects",1,settingsPath) && qualityText(text,sizeof(text)) && strstr(text,"Hide Aura Effects < Off >"),"persist visible auras");
+    loadSettings(); CHECK(!hideAuras,"visible auras reload");
+    tick(2161,0); tick(2162,8); CHECK(hideAuras,"hide auras again");
+    tick(2161,0); tick(2162,2);
     CHECK(selectedRow==capRow && levelCap==100 && qualityText(text,sizeof(text)) && strstr(text,"> Level Cap < 100 (default) >"),"cap defaults to 100");
     auto tap=[&](unsigned button) { tick(2161,0); tick(2162,button); return qualityText(text,sizeof(text)); };
     auto savedCap=[&]() { return (int)GetPrivateProfileIntW(L"Quality",L"Level Cap",-1,settingsPath); };
@@ -231,7 +250,7 @@ int wmain(int argc, wchar_t **argv)
     clearCount=7; press(8); CHECK(clearCount==7,"native NG+7 is kept"); press(4); CHECK(clearCount==6,"left lowers cycle");
     session[0xb88]=1; press(4);
     CHECK(clearCount==6 && qualityText(text,sizeof(text)) && strstr(text,"New Game < NG+6 >"),"another player's world shows the host's cycle read-only");
-    press(1); press(1); press(1); press(1); CHECK(selectedRow==1,"return to FOV");
+    press(1); press(1); press(1); press(1); press(1); CHECK(selectedRow==1,"return to FOV");
     fpsStatus.store(-1); tick(2163,0); tick(2164,8);
     CHECK(fovDegrees==56,"camera controls remain independent of FPS module failure"); fpsStatus.store(1);
     tick(2165,0); tick(2170,16);
