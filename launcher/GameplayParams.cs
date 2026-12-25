@@ -134,8 +134,8 @@ public static class GameplayParams
                 data[effects[heal[1] + level] + 349] &= 0xfb; // effectTargetEnemy
         }
     }
-    // Block classes 1 to 4. A fully upgraded item gains 10%: 44, 55, 66 and 77 stability.
-    static readonly short[] Stability = { 40, 50, 60, 70 };
+    // Block classes 1 to 4. A fully upgraded item gains 10%: 55, 66, 77 and 88 stability.
+    static readonly short[] Stability = { 50, 60, 70, 80 };
     static readonly float[] PhysicalBlock = { 70, 85, 88, 91 };
     const float MaximumUpgrade = 0.1f;
 

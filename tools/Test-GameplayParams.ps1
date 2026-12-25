@@ -82,7 +82,7 @@ foreach ($id in $healEffects) {
 }
 $oldUpgrades = Read-Param $before ReinforceParamWeapon 88; $newUpgrades = Read-Param $after ReinforceParamWeapon 88
 # Physical block, stability at +0 and at maximum upgrade.
-$classes = @{ 1 = @(70,40,44); 2 = @(85,50,55); 3 = @(88,60,66); 4 = @(91,70,77) }
+$classes = @{ 1 = @(70,50,55); 2 = @(85,60,66); 3 = @(88,70,77); 4 = @(91,80,88) }
 # One known item per equipment type.
 $known = @{ 1300000=1; 1360000=1; 100000=2; 200000=2; 400000=2; 500000=2; 700000=2; 1600000=2; 1403000=2; 300000=3; 351000=4
     600000=3; 800000=3; 1000000=3; 1100000=3; 1450000=3; 1501000=4; 1507000=4; 750000=4; 850000=4 }
