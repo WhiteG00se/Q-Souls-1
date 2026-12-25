@@ -1,0 +1,217 @@
+<?xml version='1.0' encoding='utf-8'?>
+<hell version="1" size="27172" sha256="2df0e10250bdcb2d1f445d79a82f01e9e840600c26ee6ed578b50679fcc3b07e" compression="0">
+  <source path="event/m18_00_00_00.emevd.dcx" offset="0" length="0" inflate="true" sha256="afa429e489860da6d0cc6303bff50b7e2205d1d27f2dce9439d8de1f76707109" />
+  <bytes>RVZEAAAAAADMAAAAJGoAACsAAABUAAAAAgMAAAgFAAAAAAAAOE0AAAAAAAA4TQAAXwAAALhiAAAAAAAAJGoAAIAVAAA4TQAAAAAAACRqAAAAAAAAAAAAAB8AAABoNw==</bytes>
+  <copy source="0" offset="18801" length="18" />
+  <copy source="0" offset="112" length="32" />
+  <bytes>GAAAAFA6</bytes>
+  <copy source="0" offset="19554" length="18" />
+  <bytes>oyG0ABIAAACQPA==</bytes>
+  <copy source="0" offset="19554" length="18" />
+  <copy source="0" offset="196" length="88" />
+  <bytes>CAAAAEA+</bytes>
+  <copy source="0" offset="18801" length="18" />
+  <bytes>0CK0AA8AAAAAPw==</bytes>
+  <copy source="0" offset="19554" length="18" />
+  <bytes>wQ20ABYAAABoQA==</bytes>
+  <copy source="0" offset="18801" length="18" />
+  <copy source="0" offset="364" length="116" />
+  <bytes>LwAAAHhC</bytes>
+  <copy source="0" offset="19554" length="18" />
+  <copy source="0" offset="504" length="172" />
+  <bytes>DgAAAOBGAAAOAAAAVAY=</bytes>
+  <copy source="0" offset="690" length="14782" />
+  <copy source="0" offset="1288" length="608" />
+  <bytes>GAAAAAAU</bytes>
+  <copy source="0" offset="1542" length="18" />
+  <bytes>GAAAABgU</bytes>
+  <copy source="0" offset="1542" length="18" />
+  <bytes>GAAAADAU</bytes>
+  <copy source="0" offset="1542" length="18" />
+  <bytes>GAAAAEgU</bytes>
+  <copy source="0" offset="1542" length="18" />
+  <bytes>GAAAAGAU</bytes>
+  <copy source="0" offset="1542" length="18" />
+  <bytes>GAAAAHgU</bytes>
+  <copy source="0" offset="2982" length="70" />
+  <bytes>kBQ=</bytes>
+  <copy source="0" offset="3030" length="46" />
+  <bytes>mBQ=</bytes>
+  <copy source="0" offset="2550" length="22" />
+  <copy source="0" offset="3076" length="24" />
+  <bytes>oBQ=</bytes>
+  <copy source="0" offset="2550" length="22" />
+  <copy source="0" offset="3100" length="24" />
+  <bytes>qBQ=</bytes>
+  <copy source="0" offset="2550" length="22" />
+  <bytes>zA==</bytes>
+  <copy source="0" offset="2789" length="23" />
+  <bytes>sBQ=</bytes>
+  <copy source="0" offset="3126" length="118" />
+  <bytes>uBQ=</bytes>
+  <copy source="0" offset="2550" length="22" />
+  <copy source="0" offset="3244" length="24" />
+  <bytes>wBQ=</bytes>
+  <copy source="0" offset="2550" length="22" />
+  <copy source="0" offset="3268" length="24" />
+  <bytes>yBQ=</bytes>
+  <copy source="0" offset="2550" length="22" />
+  <copy source="0" offset="3292" length="24" />
+  <bytes>0BQ=</bytes>
+  <copy source="0" offset="2550" length="22" />
+  <bytes>DA==</bytes>
+  <copy source="0" offset="3293" length="23" />
+  <bytes>2BQ=</bytes>
+  <copy source="0" offset="3318" length="238" />
+  <bytes>kBQ=</bytes>
+  <copy source="0" offset="3534" length="46" />
+  <bytes>mBQ=</bytes>
+  <copy source="0" offset="3558" length="46" />
+  <bytes>oBQ=</bytes>
+  <copy source="0" offset="3582" length="46" />
+  <bytes>qBQ=</bytes>
+  <copy source="0" offset="3510" length="22" />
+  <bytes>cA==</bytes>
+  <copy source="0" offset="3509" length="23" />
+  <bytes>sBQ=</bytes>
+  <copy source="0" offset="1326" length="22" />
+  <copy source="0" offset="5020" length="156" />
+  <bytes>2QcAAAQAAAAEAAAA4BQ=</bytes>
+  <copy source="0" offset="1326" length="22" />
+  <bytes>5BQ=</bytes>
+  <copy source="0" offset="2550" length="22" />
+  <copy source="0" offset="5212" length="16" />
+  <bytes>BQAAAAgAAADsFA==</bytes>
+  <copy source="0" offset="3510" length="22" />
+  <bytes>MA==</bytes>
+  <copy source="0" offset="5213" length="23" />
+  <bytes>7BQ=</bytes>
+  <copy source="0" offset="5238" length="58" />
+  <bytes>1AcAAAEAAAAIAAAA7BQ=</bytes>
+  <copy source="0" offset="3126" length="22" />
+  <copy source="0" offset="5308" length="84" />
+  <bytes>1AcAAAEAAAAIAAAA9BQ=</bytes>
+  <copy source="0" offset="5382" length="34" />
+  <bytes>0wcAAAsAAAAMAAAA/BQ=</bytes>
+  <copy source="0" offset="1398" length="22" />
+  <copy source="0" offset="5428" length="60" />
+  <bytes>BAAAAAAAAAAMAAAACBU=</bytes>
+  <copy source="0" offset="3174" length="22" />
+  <copy source="0" offset="5500" length="420" />
+  <copy source="0" offset="6688" length="60" />
+  <bytes>FBU=</bytes>
+  <copy source="0" offset="2550" length="22" />
+  <copy source="0" offset="6748" length="24" />
+  <bytes>HBU=</bytes>
+  <copy source="0" offset="2550" length="22" />
+  <copy source="0" offset="6772" length="24" />
+  <bytes>JBU=</bytes>
+  <copy source="0" offset="2790" length="23" />
+  <copy source="0" offset="6725" length="23" />
+  <bytes>LBU=</bytes>
+  <copy source="0" offset="2550" length="22" />
+  <copy source="0" offset="6820" length="24" />
+  <bytes>NBU=</bytes>
+  <copy source="0" offset="2550" length="22" />
+  <copy source="0" offset="6844" length="24" />
+  <bytes>kBQ=</bytes>
+  <copy source="0" offset="2550" length="22" />
+  <copy source="0" offset="6868" length="24" />
+  <bytes>mBQ=</bytes>
+  <copy source="0" offset="2550" length="22" />
+  <copy source="0" offset="6892" length="24" />
+  <bytes>oBQ=</bytes>
+  <copy source="0" offset="2550" length="22" />
+  <copy source="0" offset="6916" length="24" />
+  <bytes>qBQ=</bytes>
+  <copy source="0" offset="2550" length="22" />
+  <copy source="0" offset="6940" length="24" />
+  <bytes>sBQ=</bytes>
+  <copy source="0" offset="2550" length="22" />
+  <copy source="0" offset="6964" length="96" />
+  <bytes>FBU=</bytes>
+  <copy source="0" offset="3510" length="22" />
+  <copy source="0" offset="7060" length="24" />
+  <bytes>HBU=</bytes>
+  <copy source="0" offset="3510" length="22" />
+  <copy source="0" offset="7084" length="24" />
+  <bytes>JBU=</bytes>
+  <copy source="0" offset="3510" length="22" />
+  <copy source="0" offset="7108" length="24" />
+  <bytes>LBU=</bytes>
+  <copy source="0" offset="3510" length="22" />
+  <copy source="0" offset="7132" length="24" />
+  <bytes>NBU=</bytes>
+  <copy source="0" offset="3510" length="22" />
+  <copy source="0" offset="7156" length="24" />
+  <bytes>kBQ=</bytes>
+  <copy source="0" offset="3510" length="22" />
+  <copy source="0" offset="7180" length="24" />
+  <bytes>mBQ=</bytes>
+  <copy source="0" offset="3510" length="22" />
+  <copy source="0" offset="7204" length="24" />
+  <bytes>oBQ=</bytes>
+  <copy source="0" offset="3510" length="22" />
+  <copy source="0" offset="7228" length="24" />
+  <bytes>qBQ=</bytes>
+  <copy source="0" offset="3510" length="22" />
+  <copy source="0" offset="7252" length="24" />
+  <bytes>sBQ=</bytes>
+  <copy source="0" offset="3510" length="22" />
+  <copy source="0" offset="7276" length="60" />
+  <copy source="0" offset="9976" length="36" />
+  <bytes>PBU=</bytes>
+  <copy source="0" offset="10014" length="38" />
+  <bytes>KQAAABAAAABEFQ==</bytes>
+  <copy source="0" offset="10038" length="34" />
+  <bytes>1AcAAAEAAAAIAAAAVBU=</bytes>
+  <copy source="0" offset="4758" length="22" />
+  <bytes>2A==</bytes>
+  <copy source="0" offset="10061" length="23" />
+  <bytes>XBU=</bytes>
+  <copy source="0" offset="5046" length="22" />
+  <bytes>aBU=</bytes>
+  <copy source="0" offset="5046" length="22" />
+  <bytes>aBU=</bytes>
+  <copy source="0" offset="3366" length="22" />
+  <bytes>dBU=</bytes>
+  <copy source="0" offset="10110" length="34" />
+  <bytes>1AcAACkAAAAQAAAARBU=</bytes>
+  <copy source="0" offset="4782" length="22" />
+  <bytes>AA0=</bytes>
+  <copy source="0" offset="15462" length="5130" />
+  <copy source="0" offset="15780" length="16" />
+  <bytes>FI8bAICW</bytes>
+  <copy source="0" offset="15794" length="18" />
+  <bytes>FY8bAIGW</bytes>
+  <copy source="0" offset="15810" length="18" />
+  <bytes>Fo8bAIKW</bytes>
+  <copy source="0" offset="15826" length="18" />
+  <bytes>F48bAIOW</bytes>
+  <copy source="0" offset="15842" length="18" />
+  <bytes>GI8bAISW</bytes>
+  <copy source="0" offset="15858" length="18" />
+  <bytes>GY8bAIWWGwA0khsAAAAAADWSGwAAAAAANpIbAAAAAAA3khsAAAAAADiSGwAAAAAANJIbAAEAAAA1khsAAQAAADaSGwABAAAAN5IbAAEAAAA4khsAAQAAANCRGwAFAAAADwAAANCRGwAAAAAA0JEbAAEAAAABAAAA0JEbAAEA+hQAAAAA0JEbAAEAAAB4jxsAAAAAAHmPGwAAAAAAeo8bAAAAAAB7jxsAAAAAAHyPGwAAAAAABg==</bytes>
+  <copy source="0" offset="18729" length="43" />
+  <bytes>/wEAAAAAAAAWfxsAAAH/AAAAAAAA</bytes>
+  <copy source="0" offset="20589" length="1623" />
+  <copy source="0" offset="20672" length="20" />
+  <copy source="0" offset="20772" length="20" />
+  <copy source="0" offset="20632" length="20" />
+  <bytes>AwAAAAgAAAAM</bytes>
+  <copy source="0" offset="20701" length="35" />
+  <copy source="0" offset="20636" length="16" />
+  <copy source="0" offset="20752" length="20" />
+  <bytes>Bw==</bytes>
+  <copy source="0" offset="20633" length="19" />
+  <copy source="0" offset="20640" length="20" />
+  <bytes>CQ==</bytes>
+  <copy source="0" offset="21093" length="19" />
+  <bytes>Cw==</bytes>
+  <copy source="0" offset="20673" length="19" />
+  <bytes>Cw==</bytes>
+  <copy source="0" offset="20613" length="19" />
+  <bytes>DA==</bytes>
+  <copy source="0" offset="20633" length="19" />
+  <bytes>DAAAAAgAAAAMAAAABAAAAAAAAAA=</bytes>
+</hell>

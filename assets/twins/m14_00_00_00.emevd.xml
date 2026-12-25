@@ -1,0 +1,618 @@
+<?xml version='1.0' encoding='utf-8'?>
+<hell version="1" size="56600" sha256="a799329a86f138fdc728d3c565364ebe1608f23963167c8ec85c47ec215bd509" compression="0">
+  <source path="event/m14_00_00_00.emevd.dcx" offset="0" length="0" inflate="true" sha256="bd5b99a48308efde57c6512b19b78be45df846dce582af29f29826dbfb97ad80" />
+  <bytes>RVZEAAAAAADMAAAAGN0AAEgAAABUAAAA9gUAADQIAAAAAAAARJcAAAAAAABElwAATQEAABTDAAAAAAAAGN0AANArAABElwAAAAAAABjdAAAAAAAAAAAAAHEAAABwXw==</bytes>
+  <copy source="0" offset="28671" length="18" />
+  <bytes>MgAAAEcAAAAIag==</bytes>
+  <copy source="0" offset="28671" length="18" />
+  <copy source="0" offset="140" length="32" />
+  <bytes>LAAAALBw</bytes>
+  <copy source="0" offset="30854" length="18" />
+  <bytes>IweuABwAAADQdA==</bytes>
+  <copy source="0" offset="30854" length="18" />
+  <copy source="0" offset="224" length="88" />
+  <bytes>CAAAAHB3</bytes>
+  <copy source="0" offset="28671" length="18" />
+  <bytes>UAiuACYAAAAweA==</bytes>
+  <copy source="0" offset="30854" length="18" />
+  <bytes>QfOtAAwAAADAew==</bytes>
+  <copy source="0" offset="28671" length="18" />
+  <copy source="0" offset="392" length="172" />
+  <bytes>DgAAAOB8</bytes>
+  <copy source="0" offset="30854" length="18" />
+  <copy source="0" offset="588" length="256" />
+  <bytes>CgAAADB+AAAJAAAAFBQAAAAAAAAAAAAAkvatAA0AAAAgfwAACAAAAMgU</bytes>
+  <copy source="0" offset="886" length="42" />
+  <bytes>FwAAAFiA</bytes>
+  <copy source="0" offset="28671" length="18" />
+  <copy source="0" offset="952" length="116" />
+  <bytes>FAAAAICCAAASAAAAaBU=</bytes>
+  <copy source="0" offset="1082" length="266" />
+  <bytes>DgAAAGCE</bytes>
+  <copy source="0" offset="30854" length="18" />
+  <copy source="0" offset="1372" length="480" />
+  <bytes>CgAAALCF</bytes>
+  <copy source="0" offset="28671" length="18" />
+  <copy source="0" offset="1876" length="56" />
+  <bytes>ogquAA4AAACghg==</bytes>
+  <copy source="0" offset="32026" length="18" />
+  <bytes>oQquAA4AAADwhw==</bytes>
+  <copy source="0" offset="32026" length="18" />
+  <bytes>J/etAA4AAABAiQ==</bytes>
+  <copy source="0" offset="30854" length="18" />
+  <bytes>qAquAAgAAACQigAABwAAANAWAAABAAAAAAAAAKMKrgAbAAAAUIsAACIAAABcFwAAAQAAAAAAAACvCq4ADQAAANiN</bytes>
+  <copy source="0" offset="28671" length="18" />
+  <copy source="0" offset="1932" length="24432" />
+  <copy source="0" offset="1932" length="1284" />
+  <bytes>4CU=</bytes>
+  <copy source="0" offset="3098" length="22" />
+  <copy source="0" offset="3216" length="600" />
+  <bytes>7CU=</bytes>
+  <copy source="0" offset="3074" length="18" />
+  <copy source="0" offset="3812" length="28" />
+  <bytes>ECY=</bytes>
+  <copy source="0" offset="3074" length="18" />
+  <copy source="0" offset="3836" length="24" />
+  <bytes>JAAAADQm</bytes>
+  <copy source="0" offset="3074" length="22" />
+  <bytes>WCY=</bytes>
+  <copy source="0" offset="3074" length="22" />
+  <bytes>cCY=</bytes>
+  <copy source="0" offset="3074" length="22" />
+  <bytes>iCY=</bytes>
+  <copy source="0" offset="3074" length="18" />
+  <bytes>FAAAAKAm</bytes>
+  <copy source="0" offset="3098" length="22" />
+  <copy source="0" offset="3960" length="24" />
+  <bytes>tCY=</bytes>
+  <copy source="0" offset="3098" length="22" />
+  <copy source="0" offset="3984" length="24" />
+  <bytes>wCY=</bytes>
+  <copy source="0" offset="3098" length="22" />
+  <copy source="0" offset="4008" length="24" />
+  <bytes>zCY=</bytes>
+  <copy source="0" offset="3098" length="22" />
+  <copy source="0" offset="4032" length="24" />
+  <bytes>2CY=</bytes>
+  <copy source="0" offset="3098" length="22" />
+  <copy source="0" offset="4056" length="20" />
+  <bytes>DAAAAOQm</bytes>
+  <copy source="0" offset="3074" length="18" />
+  <bytes>FAAAAPAm</bytes>
+  <copy source="0" offset="3074" length="18" />
+  <bytes>FAAAAAQn</bytes>
+  <copy source="0" offset="3074" length="18" />
+  <bytes>FAAAABgn</bytes>
+  <copy source="0" offset="3074" length="18" />
+  <bytes>FAAAACwn</bytes>
+  <copy source="0" offset="3074" length="18" />
+  <bytes>FAAAAEAn</bytes>
+  <copy source="0" offset="3074" length="18" />
+  <bytes>FAAAAFQn</bytes>
+  <copy source="0" offset="3074" length="18" />
+  <bytes>FAAAAGgn</bytes>
+  <copy source="0" offset="3074" length="18" />
+  <bytes>FAAAAHwn</bytes>
+  <copy source="0" offset="3074" length="18" />
+  <bytes>FAAAAJAn</bytes>
+  <copy source="0" offset="3074" length="18" />
+  <copy source="0" offset="4292" length="184" />
+  <bytes>1AcAAC0AAAAIAAAApCc=</bytes>
+  <copy source="0" offset="3098" length="22" />
+  <copy source="0" offset="4488" length="96" />
+  <bytes>rCc=</bytes>
+  <copy source="0" offset="3098" length="22" />
+  <copy source="0" offset="4584" length="1504" />
+  <copy source="0" offset="6472" length="56" />
+  <bytes>uCc=</bytes>
+  <copy source="0" offset="4634" length="23" />
+  <copy source="0" offset="6481" length="23" />
+  <bytes>wCc=</bytes>
+  <copy source="0" offset="4634" length="22" />
+  <copy source="0" offset="6552" length="24" />
+  <bytes>yCc=</bytes>
+  <copy source="0" offset="4634" length="22" />
+  <copy source="0" offset="6576" length="24" />
+  <bytes>0Cc=</bytes>
+  <copy source="0" offset="4634" length="22" />
+  <copy source="0" offset="6600" length="24" />
+  <bytes>2Cc=</bytes>
+  <copy source="0" offset="4634" length="22" />
+  <copy source="0" offset="6624" length="24" />
+  <bytes>4Cc=</bytes>
+  <copy source="0" offset="4634" length="22" />
+  <copy source="0" offset="6648" length="24" />
+  <bytes>6Cc=</bytes>
+  <copy source="0" offset="4634" length="22" />
+  <copy source="0" offset="6672" length="24" />
+  <bytes>8Cc=</bytes>
+  <copy source="0" offset="4634" length="22" />
+  <copy source="0" offset="6696" length="24" />
+  <bytes>+Cc=</bytes>
+  <copy source="0" offset="4634" length="22" />
+  <bytes>DA==</bytes>
+  <copy source="0" offset="6697" length="23" />
+  <bytes>ACg=</bytes>
+  <copy source="0" offset="2906" length="22" />
+  <copy source="0" offset="6744" length="96" />
+  <bytes>CCg=</bytes>
+  <copy source="0" offset="4634" length="22" />
+  <copy source="0" offset="6840" length="24" />
+  <bytes>ECg=</bytes>
+  <copy source="0" offset="4634" length="22" />
+  <copy source="0" offset="6864" length="24" />
+  <bytes>GCg=</bytes>
+  <copy source="0" offset="4634" length="22" />
+  <copy source="0" offset="6888" length="24" />
+  <bytes>ICg=</bytes>
+  <copy source="0" offset="4634" length="22" />
+  <copy source="0" offset="6912" length="24" />
+  <bytes>KCg=</bytes>
+  <copy source="0" offset="4634" length="22" />
+  <copy source="0" offset="6936" length="24" />
+  <bytes>MCg=</bytes>
+  <copy source="0" offset="4634" length="22" />
+  <copy source="0" offset="6960" length="24" />
+  <bytes>OCg=</bytes>
+  <copy source="0" offset="4634" length="22" />
+  <copy source="0" offset="6984" length="24" />
+  <bytes>QCg=</bytes>
+  <copy source="0" offset="4634" length="22" />
+  <copy source="0" offset="7008" length="24" />
+  <bytes>SCg=</bytes>
+  <copy source="0" offset="4634" length="22" />
+  <bytes>dA==</bytes>
+  <copy source="0" offset="6697" length="23" />
+  <bytes>UCg=</bytes>
+  <copy source="0" offset="2906" length="22" />
+  <copy source="0" offset="7056" length="216" />
+  <bytes>uCc=</bytes>
+  <copy source="0" offset="7250" length="46" />
+  <bytes>wCc=</bytes>
+  <copy source="0" offset="7274" length="46" />
+  <bytes>yCc=</bytes>
+  <copy source="0" offset="7298" length="46" />
+  <bytes>0Cc=</bytes>
+  <copy source="0" offset="7226" length="22" />
+  <copy source="0" offset="7344" length="24" />
+  <bytes>2Cc=</bytes>
+  <copy source="0" offset="7226" length="22" />
+  <copy source="0" offset="7368" length="24" />
+  <bytes>4Cc=</bytes>
+  <copy source="0" offset="7226" length="22" />
+  <copy source="0" offset="7392" length="24" />
+  <bytes>6Cc=</bytes>
+  <copy source="0" offset="7226" length="22" />
+  <copy source="0" offset="7416" length="24" />
+  <bytes>8Cc=</bytes>
+  <copy source="0" offset="7226" length="22" />
+  <copy source="0" offset="7440" length="24" />
+  <bytes>+Cc=</bytes>
+  <copy source="0" offset="7226" length="22" />
+  <bytes>AAs=</bytes>
+  <copy source="0" offset="7226" length="22" />
+  <bytes>ACg=</bytes>
+  <copy source="0" offset="3386" length="22" />
+  <copy source="0" offset="8856" length="156" />
+  <bytes>2QcAAAQAAAAEAAAAWCg=</bytes>
+  <copy source="0" offset="3386" length="22" />
+  <bytes>XCg=</bytes>
+  <copy source="0" offset="9026" length="38" />
+  <bytes>HQAAAAgAAABkKA==</bytes>
+  <copy source="0" offset="7250" length="23" />
+  <copy source="0" offset="9049" length="23" />
+  <bytes>bCg=</bytes>
+  <copy source="0" offset="9074" length="70" />
+  <bytes>dCg=</bytes>
+  <copy source="0" offset="3098" length="22" />
+  <bytes>2A==</bytes>
+  <copy source="0" offset="9097" length="23" />
+  <bytes>gCg=</bytes>
+  <copy source="0" offset="3386" length="22" />
+  <bytes>jCg=</bytes>
+  <copy source="0" offset="4634" length="22" />
+  <copy source="0" offset="9192" length="16" />
+  <bytes>BQAAAAgAAABsKA==</bytes>
+  <copy source="0" offset="9194" length="34" />
+  <bytes>1AcAAAEAAAAIAAAAbCg=</bytes>
+  <copy source="0" offset="2906" length="22" />
+  <copy source="0" offset="9240" length="144" />
+  <bytes>lCg=</bytes>
+  <copy source="0" offset="2786" length="22" />
+  <copy source="0" offset="9408" length="228" />
+  <bytes>1AcAAAUAAAAIAAAAZCg=</bytes>
+  <copy source="0" offset="4754" length="22" />
+  <copy source="0" offset="9648" length="36" />
+  <bytes>1AcAAAEAAAAIAAAAZCg=</bytes>
+  <copy source="0" offset="9674" length="34" />
+  <bytes>0wcAAAsAAAAMAAAAnCg=</bytes>
+  <copy source="0" offset="9698" length="34" />
+  <bytes>BAAAAAAAAAAMAAAAqCg=</bytes>
+  <copy source="0" offset="4754" length="22" />
+  <copy source="0" offset="9744" length="204" />
+  <bytes>1AcAAB0AAAAIAAAAZCg=</bytes>
+  <copy source="0" offset="3386" length="22" />
+  <copy source="0" offset="11544" length="96" />
+  <bytes>tCg=</bytes>
+  <copy source="0" offset="9698" length="22" />
+  <bytes>uCg=</bytes>
+  <copy source="0" offset="2978" length="22" />
+  <bytes>xCg=</bytes>
+  <copy source="0" offset="4754" length="22" />
+  <copy source="0" offset="11664" length="156" />
+  <copy source="0" offset="15492" length="96" />
+  <bytes>0wcAAAMAAAAIAAAAyCg=</bytes>
+  <copy source="0" offset="15578" length="82" />
+  <bytes>0wcAAAMAAAAIAAAA0Cg=</bytes>
+  <copy source="0" offset="6146" length="22" />
+  <copy source="0" offset="15672" length="24" />
+  <bytes>2Cg=</bytes>
+  <copy source="0" offset="4634" length="22" />
+  <copy source="0" offset="15720" length="16" />
+  <bytes>BQAAAAgAAADIKA==</bytes>
+  <copy source="0" offset="7226" length="22" />
+  <bytes>8A==</bytes>
+  <copy source="0" offset="15721" length="23" />
+  <bytes>yCg=</bytes>
+  <copy source="0" offset="6146" length="22" />
+  <copy source="0" offset="15768" length="36" />
+  <bytes>BAAAAAAAAAAMAAAA4Cg=</bytes>
+  <copy source="0" offset="15794" length="142" />
+  <copy source="0" offset="16152" length="168" />
+  <bytes>ZCg=</bytes>
+  <copy source="0" offset="16298" length="214" />
+  <bytes>7Cg=</bytes>
+  <copy source="0" offset="9026" length="22" />
+  <copy source="0" offset="16536" length="24" />
+  <bytes>bCg=</bytes>
+  <copy source="0" offset="9026" length="22" />
+  <copy source="0" offset="16560" length="84" />
+  <bytes>6wMAAAEAAAAIAAAA9Cg=</bytes>
+  <copy source="0" offset="17306" length="34" />
+  <bytes>1AcAAAkAAAAYAAAA/Cg=</bytes>
+  <copy source="0" offset="6146" length="22" />
+  <copy source="0" offset="17352" length="64" />
+  <bytes>HwAAAAgAAADQKA==</bytes>
+  <copy source="0" offset="17402" length="38" />
+  <bytes>CgAAAAgAAADIKA==</bytes>
+  <copy source="0" offset="17426" length="58" />
+  <bytes>BAAAAAEAAAAMAAAAFCk=</bytes>
+  <copy source="0" offset="17474" length="86" />
+  <bytes>CQAAABgAAAD8KA==</bytes>
+  <copy source="0" offset="17546" length="38" />
+  <bytes>HwAAAAgAAADIKA==</bytes>
+  <copy source="0" offset="17570" length="34" />
+  <bytes>1AcAAAoAAAAIAAAA0Cg=</bytes>
+  <copy source="0" offset="3386" length="22" />
+  <bytes>ICk=</bytes>
+  <copy source="0" offset="4634" length="22" />
+  <copy source="0" offset="21264" length="24" />
+  <bytes>KCk=</bytes>
+  <copy source="0" offset="4634" length="22" />
+  <copy source="0" offset="21288" length="24" />
+  <bytes>MCk=</bytes>
+  <copy source="0" offset="4634" length="22" />
+  <copy source="0" offset="21312" length="24" />
+  <bytes>OCk=</bytes>
+  <copy source="0" offset="4634" length="22" />
+  <copy source="0" offset="21336" length="24" />
+  <bytes>QCk=</bytes>
+  <copy source="0" offset="4634" length="22" />
+  <bytes>UA==</bytes>
+  <copy source="0" offset="21313" length="24" />
+  <bytes>KQ==</bytes>
+  <copy source="0" offset="6146" length="22" />
+  <copy source="0" offset="21384" length="60" />
+  <copy source="0" offset="25620" length="84" />
+  <bytes>UCk=</bytes>
+  <copy source="0" offset="4634" length="22" />
+  <bytes>GA==</bytes>
+  <copy source="0" offset="25705" length="23" />
+  <bytes>VCk=</bytes>
+  <copy source="0" offset="6458" length="22" />
+  <copy source="0" offset="25752" length="36" />
+  <bytes>BAAAAAAAAAAMAAAAXCk=</bytes>
+  <copy source="0" offset="5642" length="23" />
+  <copy source="0" offset="25753" length="23" />
+  <bytes>aCk=</bytes>
+  <copy source="0" offset="2978" length="22" />
+  <bytes>dCk=</bytes>
+  <copy source="0" offset="6146" length="22" />
+  <bytes>eCk=</bytes>
+  <copy source="0" offset="10322" length="22" />
+  <bytes>qCg=</bytes>
+  <copy source="0" offset="10346" length="22" />
+  <bytes>fCk=</bytes>
+  <copy source="0" offset="10370" length="22" />
+  <bytes>lCk=</bytes>
+  <copy source="0" offset="10394" length="22" />
+  <bytes>pCk=</bytes>
+  <copy source="0" offset="10418" length="22" />
+  <bytes>uCk=</bytes>
+  <copy source="0" offset="6218" length="22" />
+  <bytes>yCk=</bytes>
+  <copy source="0" offset="6218" length="22" />
+  <bytes>zCk=</bytes>
+  <copy source="0" offset="6218" length="22" />
+  <bytes>0Ck=</bytes>
+  <copy source="0" offset="10514" length="22" />
+  <bytes>1Ck=</bytes>
+  <copy source="0" offset="6386" length="22" />
+  <bytes>2Ck=</bytes>
+  <copy source="0" offset="6146" length="22" />
+  <bytes>5Ck=</bytes>
+  <copy source="0" offset="9698" length="22" />
+  <bytes>aCk=</bytes>
+  <copy source="0" offset="2978" length="22" />
+  <bytes>dCk=</bytes>
+  <copy source="0" offset="6146" length="22" />
+  <bytes>eCk=</bytes>
+  <copy source="0" offset="10322" length="22" />
+  <bytes>qCg=</bytes>
+  <copy source="0" offset="10346" length="22" />
+  <bytes>6Ck=</bytes>
+  <copy source="0" offset="10370" length="22" />
+  <bytes>ACo=</bytes>
+  <copy source="0" offset="10394" length="22" />
+  <bytes>ECo=</bytes>
+  <copy source="0" offset="10418" length="22" />
+  <bytes>uCk=</bytes>
+  <copy source="0" offset="6218" length="22" />
+  <bytes>yCk=</bytes>
+  <copy source="0" offset="6218" length="22" />
+  <bytes>zCk=</bytes>
+  <copy source="0" offset="6218" length="22" />
+  <bytes>0Ck=</bytes>
+  <copy source="0" offset="10514" length="22" />
+  <bytes>1Ck=</bytes>
+  <copy source="0" offset="6386" length="22" />
+  <bytes>JCo=</bytes>
+  <copy source="0" offset="6146" length="22" />
+  <bytes>5Ck=</bytes>
+  <copy source="0" offset="3386" length="22" />
+  <bytes>MCo=</bytes>
+  <copy source="0" offset="4634" length="22" />
+  <bytes>OCo=</bytes>
+  <copy source="0" offset="6146" length="22" />
+  <bytes>eCk=</bytes>
+  <copy source="0" offset="9698" length="22" />
+  <bytes>QCo=</bytes>
+  <copy source="0" offset="2978" length="22" />
+  <bytes>tCg=</bytes>
+  <copy source="0" offset="9698" length="22" />
+  <bytes>TCo=</bytes>
+  <copy source="0" offset="2978" length="22" />
+  <bytes>xCg=</bytes>
+  <copy source="0" offset="4754" length="22" />
+  <bytes>WCo=</bytes>
+  <copy source="0" offset="6146" length="22" />
+  <bytes>eCk=</bytes>
+  <copy source="0" offset="9866" length="22" />
+  <bytes>eCk=</bytes>
+  <copy source="0" offset="10418" length="22" />
+  <bytes>YCo=</bytes>
+  <copy source="0" offset="9866" length="22" />
+  <bytes>5Ck=</bytes>
+  <copy source="0" offset="11762" length="22" />
+  <bytes>cCo=</bytes>
+  <copy source="0" offset="6146" length="22" />
+  <bytes>5Ck=</bytes>
+  <copy source="0" offset="11066" length="23" />
+  <bytes>Kg==</bytes>
+  <copy source="0" offset="7730" length="22" />
+  <bytes>iCo=</bytes>
+  <copy source="0" offset="10322" length="22" />
+  <bytes>4Cg=</bytes>
+  <copy source="0" offset="10346" length="22" />
+  <bytes>jCo=</bytes>
+  <copy source="0" offset="12578" length="22" />
+  <bytes>pCo=</bytes>
+  <copy source="0" offset="10370" length="22" />
+  <bytes>sCo=</bytes>
+  <copy source="0" offset="10418" length="22" />
+  <bytes>wCo=</bytes>
+  <copy source="0" offset="12650" length="22" />
+  <bytes>0Co=</bytes>
+  <copy source="0" offset="14834" length="22" />
+  <bytes>4Co=</bytes>
+  <copy source="0" offset="3386" length="22" />
+  <bytes>7Co=</bytes>
+  <copy source="0" offset="3386" length="22" />
+  <bytes>9Co=</bytes>
+  <copy source="0" offset="14042" length="22" />
+  <bytes>/Co=</bytes>
+  <copy source="0" offset="6146" length="22" />
+  <bytes>eCk=</bytes>
+  <copy source="0" offset="4634" length="22" />
+  <bytes>yCg=</bytes>
+  <copy source="0" offset="4634" length="22" />
+  <bytes>yCg=</bytes>
+  <copy source="0" offset="4634" length="22" />
+  <bytes>yCg=</bytes>
+  <copy source="0" offset="4634" length="22" />
+  <bytes>yCg=</bytes>
+  <copy source="0" offset="4634" length="22" />
+  <bytes>yCg=</bytes>
+  <copy source="0" offset="9698" length="22" />
+  <bytes>4Cg=</bytes>
+  <copy source="0" offset="14042" length="22" />
+  <bytes>/Co=</bytes>
+  <copy source="0" offset="14690" length="22" />
+  <bytes>BCs=</bytes>
+  <copy source="0" offset="14690" length="22" />
+  <bytes>GCs=</bytes>
+  <copy source="0" offset="14690" length="22" />
+  <bytes>LCs=</bytes>
+  <copy source="0" offset="14690" length="22" />
+  <bytes>QCs=</bytes>
+  <copy source="0" offset="14690" length="22" />
+  <bytes>VCs=</bytes>
+  <copy source="0" offset="4634" length="22" />
+  <bytes>0Cg=</bytes>
+  <copy source="0" offset="4634" length="22" />
+  <bytes>0Cg=</bytes>
+  <copy source="0" offset="4634" length="22" />
+  <bytes>0Cg=</bytes>
+  <copy source="0" offset="4634" length="22" />
+  <bytes>0Cg=</bytes>
+  <copy source="0" offset="4634" length="22" />
+  <bytes>0Cg=</bytes>
+  <copy source="0" offset="6386" length="22" />
+  <bytes>aCs=</bytes>
+  <copy source="0" offset="6386" length="22" />
+  <bytes>aCs=</bytes>
+  <copy source="0" offset="6386" length="22" />
+  <bytes>aCs=</bytes>
+  <copy source="0" offset="6386" length="22" />
+  <bytes>aCs=</bytes>
+  <copy source="0" offset="6386" length="22" />
+  <bytes>aCs=</bytes>
+  <copy source="0" offset="9866" length="22" />
+  <bytes>eCk=</bytes>
+  <copy source="0" offset="7466" length="22" />
+  <bytes>dCs=</bytes>
+  <copy source="0" offset="6458" length="22" />
+  <bytes>eCs=</bytes>
+  <copy source="0" offset="6458" length="22" />
+  <bytes>gCs=</bytes>
+  <copy source="0" offset="5690" length="22" />
+  <bytes>5Ck=</bytes>
+  <copy source="0" offset="8690" length="22" />
+  <bytes>iCs=</bytes>
+  <copy source="0" offset="2906" length="22" />
+  <bytes>lCs=</bytes>
+  <copy source="0" offset="3386" length="22" />
+  <bytes>nCs=</bytes>
+  <copy source="0" offset="8882" length="22" />
+  <bytes>pCs=</bytes>
+  <copy source="0" offset="6218" length="22" />
+  <bytes>iCo=</bytes>
+  <copy source="0" offset="24482" length="22" />
+  <bytes>sCs=</bytes>
+  <copy source="0" offset="8354" length="22" />
+  <bytes>xCs=</bytes>
+  <copy source="0" offset="6146" length="22" />
+  <bytes>5Ck=</bytes>
+  <copy source="0" offset="26354" length="9706" />
+  <bytes>AAAAACf3rQAAAAAAAAAAAKMKrgAQGAAAy3UVAMx1FQDNdRUAznUVAM91FQABAAAAAwAAAKMKrgDCdRUA2nUVANt1FQDcdRUA3XUVAN51FQAAAAAABAAAAKMKrgDDdRUA33UVAOB1FQDhdRUA4nUVAON1</bytes>
+  <copy source="0" offset="27358" length="26" />
+  <bytes>6H8=</bytes>
+  <copy source="0" offset="27382" length="22" />
+  <bytes>6X8=</bytes>
+  <copy source="0" offset="27402" length="22" />
+  <bytes>6n8=</bytes>
+  <copy source="0" offset="27422" length="18" />
+  <bytes>8nUVAAAAAACoCq4AlHQVAAEAAACoCq4AlXQVAAIAAACoCq4AlnQVAAMAAACoCq4Al3QVAAQAAACoCq4AmHQ=</bytes>
+  <copy source="0" offset="27498" length="18" />
+  <bytes>+HQVAA==</bytes>
+  <copy source="0" offset="27516" length="16" />
+  <bytes>+XQVAA==</bytes>
+  <copy source="0" offset="27532" length="16" />
+  <bytes>+nQVAA==</bytes>
+  <copy source="0" offset="27548" length="16" />
+  <bytes>+3QVAA==</bytes>
+  <copy source="0" offset="27564" length="16" />
+  <bytes>/HQVAA==</bytes>
+  <copy source="0" offset="27580" length="16" />
+  <bytes>/XQVAA==</bytes>
+  <copy source="0" offset="27596" length="16" />
+  <bytes>/nQVAA==</bytes>
+  <copy source="0" offset="27612" length="16" />
+  <bytes>/3QVAA==</bytes>
+  <copy source="0" offset="27628" length="17" />
+  <bytes>dRUAOiUAAOwiAAAAAAAArwquAAAAAAC0dxUAAAAAALV3FQAAAAAAtncVAAAAAAC3dxUAAAAAALh3FQAAAAAAuXcVAAAAAAC6dxUAAAAAALt3FQAAAAAAvHcVAAAAAAC9dxUAAAAAALR3FQABAAAAtXcVAAEAAAC2dxUAAQAAALd3FQABAAAAuHcVAAEAAAC5dxUAAQAAALp3FQABAAAAu3cVAAEAAAC8dxUAAQAAAL13FQABAAAAUHcVAAUAAAAJAAAAUHcVAAEAAABQdxUAAAAAAAAAAACiCq4AAAAAAAAAAAChCq4AAAAAAAIBAABA860ADAEAAEDzrQABAAAAUHcVAAEAoBQAAAAAUHcVAAEAAAAEAQEABwAAADB0FQAAAAAAAQEH</bytes>
+  <copy source="0" offset="28683" length="17" />
+  <bytes>BQA=</bytes>
+  <copy source="0" offset="31570" length="18" />
+  <bytes>AgEAAAkAAAAD</bytes>
+  <copy source="0" offset="33017" length="31" />
+  <bytes>/wAAAAAAAAAQJwAACwABAAAAAADLdRUAAAAAAMx1FQAAAAAAzXUVAAAAAADOdRUAAAAAAM91FQAAAAAAAgEBADolAAAAAAAAAAAAADolAAABAAAAAQAAAFB3FQAAAAAAAQEBAAAAAABQdw==</bytes>
+  <copy source="0" offset="30038" length="22" />
+  <bytes>UHc=</bytes>
+  <copy source="0" offset="30062" length="18" />
+  <bytes>UHc=</bytes>
+  <copy source="0" offset="30082" length="18" />
+  <bytes>UHc=</bytes>
+  <copy source="0" offset="30102" length="26" />
+  <bytes>UHcVAMMLAAAAAQAAAQAAAFB3</bytes>
+  <copy source="0" offset="30178" length="22" />
+  <bytes>UHc=</bytes>
+  <copy source="0" offset="30202" length="18" />
+  <bytes>UHcVAKAUAAAAAAAABQAAAFB3FQDXBwAAAAEAAAIAAADG9q0AMHQVAAAAAAABAAAAMHQVAAAAAAAHAAAAwFwVAAAAAADG9q0AAQAAAAAAAAAwdBUABQAAAAAAAAAwdBUAsAQ=</bytes>
+  <copy source="0" offset="31946" length="20" />
+  <bytes>AQ==</bytes>
+  <copy source="0" offset="30843" length="85" />
+  <copy source="0" offset="32112" length="40" />
+  <copy source="0" offset="32216" length="100" />
+  <bytes>WBsAAAAAAAAAAQAAAAEAAK0KrgAAAQAACQ==</bytes>
+  <copy source="0" offset="30613" length="19" />
+  <copy source="0" offset="35780" length="24" />
+  <bytes>AQAAADolAADMZBUArQquAK4KrgAAAKBB</bytes>
+  <copy source="0" offset="31576" length="20" />
+  <copy source="0" offset="36072" length="5128" />
+  <copy source="0" offset="36620" length="20" />
+  <copy source="0" offset="38500" length="20" />
+  <copy source="0" offset="38700" length="28" />
+  <copy source="0" offset="39888" length="32" />
+  <copy source="0" offset="38640" length="20" />
+  <copy source="0" offset="38860" length="24" />
+  <copy source="0" offset="37204" length="16" />
+  <copy source="0" offset="40220" length="20" />
+  <copy source="0" offset="38580" length="28" />
+  <bytes>CA==</bytes>
+  <copy source="0" offset="36649" length="39" />
+  <copy source="0" offset="38548" length="16" />
+  <copy source="0" offset="36252" length="16" />
+  <copy source="0" offset="40200" length="24" />
+  <copy source="0" offset="37024" length="16" />
+  <copy source="0" offset="38040" length="20" />
+  <copy source="0" offset="38580" length="28" />
+  <copy source="0" offset="39380" length="20" />
+  <copy source="0" offset="39128" length="16" />
+  <copy source="0" offset="36064" length="16" />
+  <copy source="0" offset="38100" length="20" />
+  <copy source="0" offset="36980" length="28" />
+  <copy source="0" offset="37208" length="20" />
+  <copy source="0" offset="37408" length="16" />
+  <copy source="0" offset="36284" length="16" />
+  <copy source="0" offset="37780" length="24" />
+  <copy source="0" offset="39244" length="16" />
+  <copy source="0" offset="39680" length="20" />
+  <copy source="0" offset="36120" length="20" />
+  <bytes>Dw==</bytes>
+  <copy source="0" offset="37201" length="19" />
+  <bytes>EA==</bytes>
+  <copy source="0" offset="36061" length="19" />
+  <bytes>EQ==</bytes>
+  <copy source="0" offset="37201" length="19" />
+  <copy source="0" offset="40240" length="20" />
+  <bytes>Ew==</bytes>
+  <copy source="0" offset="37201" length="19" />
+  <copy source="0" offset="36620" length="140" />
+  <copy source="0" offset="38420" length="20" />
+  <copy source="0" offset="38720" length="28" />
+  <copy source="0" offset="38088" length="32" />
+  <copy source="0" offset="38180" length="20" />
+  <copy source="0" offset="38260" length="20" />
+  <copy source="0" offset="38340" length="20" />
+  <copy source="0" offset="37780" length="80" />
+  <copy source="0" offset="38040" length="20" />
+  <copy source="0" offset="37860" length="40" />
+  <copy source="0" offset="37260" length="20" />
+  <copy source="0" offset="37900" length="40" />
+  <copy source="0" offset="37340" length="20" />
+  <copy source="0" offset="37940" length="40" />
+  <copy source="0" offset="38280" length="20" />
+  <copy source="0" offset="37980" length="40" />
+  <copy source="0" offset="38360" length="20" />
+  <copy source="0" offset="38060" length="20" />
+  <copy source="0" offset="38140" length="20" />
+  <copy source="0" offset="38220" length="20" />
+  <copy source="0" offset="38300" length="20" />
+  <copy source="0" offset="38380" length="20" />
+  <copy source="0" offset="38080" length="20" />
+  <copy source="0" offset="38160" length="20" />
+  <copy source="0" offset="38240" length="20" />
+  <copy source="0" offset="38320" length="20" />
+  <copy source="0" offset="38400" length="20" />
+</hell>

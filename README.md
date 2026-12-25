@@ -27,6 +27,7 @@
 - Sell Items at every bonfire, with the native sell menu
 - Sell Duplicates at every bonfire: after a confirmation, sells extra copies of armor and shields, and weapons beyond two of each. The most upgraded copies and equipped items are kept
 - All shop prices reduced to 10%. Items sold more than 10 times by one merchant never resell for more than they cost
+- Every enemy and boss appears twice; a boss fight is won once both copies are dead, and dying brings both back at full HP
 - Harmful falls (5 m and higher) always deal the minimum of about 6% of max HP; bottomless pits still kill
 - Start menu opens with Equipment selected
 - Travel to Cursed Arena from Firelink Shrine

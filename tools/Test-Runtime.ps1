@@ -62,7 +62,8 @@ $overrideNames = @('msg\ENGLISH\item.msgbnd.dcx', 'map\m14\GI_EnvM_m14.tpfbhd', 
     'map\m14_01_00_00\m14_01_00_00.nvmbnd.dcx', 'map\m14_01_00_00\m14_01_00_00.mcp', 'map\m14_01_00_00\m14_01_00_00.mcg',
     'map\m14_01_00_00\h14_01_00_00.hkxbhd', 'map\m14_01_00_00\h14_01_00_00.hkxbdt',
     'map\m14_01_00_00\l14_01_00_00.hkxbhd', 'map\m14_01_00_00\l14_01_00_00.hkxbdt',
-    'event\m10_02_00_00.emevd.dcx', 'event\m14_01_00_00.emevd.dcx')
+    'event\m10_02_00_00.emevd.dcx', 'event\m14_01_00_00.emevd.dcx',
+    'map\MapStudio\m12_00_00_01.msb', 'event\m10_00_00_00.emevd.dcx')
 foreach ($relative in $overrideNames) {
     $target = Join-Path $assetFixture $relative
     New-Item -ItemType Directory -Path (Split-Path -Parent $target) -Force | Out-Null

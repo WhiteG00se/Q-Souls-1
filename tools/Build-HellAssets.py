@@ -3,9 +3,7 @@ Requires soulstruct 2.3.2, soulstruct-havok 1.2.2, and shapely 2.1.2 under --lib
 Players use the launcher; Python and these libraries are not distributed.
 """
 import argparse
-import base64
 import copy
-import hashlib
 import json
 import math
 import re
@@ -14,8 +12,6 @@ from pathlib import Path
 import struct
 import subprocess
 import sys
-import xml.etree.ElementTree as ET
-import zlib
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--game', default=r'D:/Games/Steam/steamapps/common/DARK SOULS REMASTERED')
@@ -31,6 +27,7 @@ _setup_log = _logging.setup
 _logging.setup = lambda **kw: _setup_log(**(kw | {"log_path": Path(args.temporary) / "soulstruct-build.log"}))
 import numpy as np
 from soulstruct.containers import Binder, BinderEntry, TPF
+from AssetRecipes import Recipes, append_clone, next_instance_name
 from AreaGeometry import RADIUS, BONFIRE_LOCAL, ARRIVAL_LOCAL, LAVA_Y, DROP_DISTANCE, island, lava, boulder, barrier, ground_patch, grass, cover_rock, cover_footprints, COVER_ROCKS
 from soulstruct.darksouls1r.maps import MSB
 from soulstruct.darksouls1r.models import FLVER
@@ -50,10 +47,8 @@ from soulstruct.havok.fromsoft.shared.map_collision import MapCollisionModel, Ma
 GAME = Path(args.game).resolve()
 TEMP = Path(args.temporary).resolve()
 RECIPES = Path(args.recipes).resolve()
-for output in (TEMP, RECIPES):
-    if output == GAME or GAME in output.parents:
-        raise ValueError('Generated files must stay outside the game directory.')
-    output.mkdir(parents=True, exist_ok=True)
+ASSETS = Recipes(GAME, RECIPES, TEMP)
+source, recipe = ASSETS.source, ASSETS.recipe
 MAP = 'm14_01_00_00'
 CENTRE = np.array([1500., -380., 100.])
 BONFIRE, ACTOR, SPAWN, ARRIVAL = 1411966, 1410966, 1412966, 1410971
@@ -65,92 +60,6 @@ assert ACTOR + 1000 == BONFIRE and SPAWN - 1000 == BONFIRE
 BONFIRE_FLAG = 11410992 - 8 * (BONFIRE - 1411960)
 TO_HELL, TO_FIRELINK = 11025950, 11415950
 SEGMENTS = 128
-
-
-def unpack(b):
-    return zlib.decompress(b[76:]) if b[:4] == b'DCX\0' else b
-
-
-def source(path, offset=0, length=0, inflate=False):
-    raw = (GAME / path).read_bytes()
-    data = raw[offset:offset + length] if length else raw
-    if inflate:
-        data = unpack(data)
-    return dict(path=path, offset=offset, length=length, inflate=inflate, data=data)
-
-
-def recipe(name, sources, data, compression=-1):
-    """Only copy references into installed assets plus mod-authored changes.
-    Never store compressed game files or complete extracted assets in Git.
-    """
-    root = ET.Element('hell', version='1', size=str(len(data)), sha256=hashlib.sha256(data).hexdigest(), compression=str(compression))
-    for item in sources:
-        ET.SubElement(root, 'source', path=item['path'], offset=str(item['offset']), length=str(item['length']),
-                      inflate=str(item['inflate']).lower(), sha256=hashlib.sha256(item['data']).hexdigest())
-    # Index overlapping 16-byte runs. Limit duplicate candidates to bound work on padding.
-    index = {}
-    for si, item in enumerate(sources):
-        b = item['data']
-        for p in range(0, len(b) - 15, 16 if len(b) > 1024 * 1024 else 1):
-            key = b[p:p + 16]
-            candidates = index.setdefault(key, [])
-            if len(candidates) < 4:
-                candidates.append((si, p))
-    position, pending = 0, bytearray()
-    def flush():
-        if pending:
-            ET.SubElement(root, 'bytes').text = base64.b64encode(pending).decode('ascii')
-            pending.clear()
-    while position < len(data):
-        best = (0, 0, 0)
-        for si, start in index.get(data[position:position + 16], []):
-            b = sources[si]['data']
-            limit = min(len(b) - start, len(data) - position)
-            n = 16
-            while n + 64 <= limit and b[start + n:start + n + 64] == data[position + n:position + n + 64]:
-                n += 64
-            while n < limit and b[start + n] == data[position + n]:
-                n += 1
-            if n > best[0]:
-                best = (n, si, start)
-        if best[0] >= 16:
-            flush()
-            n, si, start = best
-            ET.SubElement(root, 'copy', source=str(si), offset=str(start), length=str(n))
-            position += n
-        else:
-            pending.append(data[position]); position += 1
-    flush()
-    ET.indent(root)
-    ET.ElementTree(root).write(RECIPES / (name + '.xml'), encoding='utf-8', xml_declaration=True)
-    (TEMP / (name + '.generated')).write_bytes(data)
-    # Independent reconstruction catches builder indexing errors.
-    result = bytearray()
-    for e in root:
-        if e.tag == 'copy':
-            b = sources[int(e.attrib['source'])]['data']; off = int(e.attrib['offset'])
-            result.extend(b[off:off + int(e.attrib['length'])])
-        elif e.tag == 'bytes':
-            result.extend(base64.b64decode(e.text))
-    assert result == data
-    print(name, len(data), 'bytes;', (RECIPES / (name + '.xml')).stat().st_size, 'recipe bytes')
-
-
-def next_instance_name(seq, model):
-    # Stay within the native sequence instead of introducing a sparse instance ID.
-    ids = [int(e.name[-4:]) for e in seq if re.fullmatch(model + r'_\d{4}', e.name)]
-    return f'{model}_{max(ids, default=-1) + 1:04d}'
-
-
-def append_clone(seq, original, **values):
-    entry = original.copy()
-    for key, value in values.items():
-        setattr(entry, key, value)
-    assert entry.name not in [e.name for e in seq]
-    if getattr(entry, 'entity_id', -1) > 0:
-        assert entry.entity_id not in [getattr(e, 'entity_id', -1) for e in seq]
-    seq.append(entry)
-    return entry
 
 
 # Strong relief shares one surface between rendering, collision and navigation.

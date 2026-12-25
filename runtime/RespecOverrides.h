@@ -1,15 +1,28 @@
 // Allowlisted read-only asset overrides, outside the game's junction-backed tree.
 static wchar_t respecOverrideRoot[MAX_PATH];
-static wchar_t respecOverrideNames[64][128];
+static wchar_t respecOverrideNames[128][128];
 static size_t respecOverrideCount;
 
+// Maps and event scripts that contain every enemy twice, such as "m10_00_00_00".
+static BOOL enemyTwinAsset(const wchar_t *name)
+{
+    const wchar_t *map, *extension;
+    if (!_wcsnicmp(name, L"map\\MapStudio\\", 14)) { map = name + 14; extension = L".msb"; }
+    else if (!_wcsnicmp(name, L"event\\", 6)) { map = name + 6; extension = L".emevd.dcx"; }
+    else return FALSE;
+    static const wchar_t pattern[] = L"m1#_0#_00_0#";
+    size_t i;
+    for (i = 0; pattern[i]; ++i)
+        if (pattern[i] == L'#' ? map[i] < L'0' || map[i] > L'9' : towlower(map[i]) != pattern[i]) return FALSE;
+    return !_wcsicmp(map + i, extension);
+}
 static BOOL respecAssetName(const wchar_t *name)
 {
     size_t n = wcslen(name);
     if (!n || n >= 128 || wcsstr(name, L"..") || wcschr(name, L':') || wcschr(name, L'/')) return FALSE;
+    if (enemyTwinAsset(name)) return TRUE;
     // Exact arena assets only; never expose an unrestricted map/event override.
     static const wchar_t *hellAssets[] = {
-        L"map\\MapStudio\\m10_02_00_00.msb", L"map\\MapStudio\\m14_01_00_00.msb",
         L"map\\m14_01_00_00\\m9900B1A14.flver.dcx",
         L"map\\m14_01_00_00\\m9901B1A14.flver.dcx", L"map\\m14\\m14_9999.tpf.dcx",
         L"map\\m14\\GI_EnvM_m14.tpfbhd", L"map\\m14\\GI_EnvM_m14.tpfbdt",
@@ -17,8 +30,7 @@ static BOOL respecAssetName(const wchar_t *name)
         L"map\\m14_01_00_00\\m14_01_00_00.nvmbnd.dcx",
         L"map\\m14_01_00_00\\m14_01_00_00.mcp", L"map\\m14_01_00_00\\m14_01_00_00.mcg",
         L"map\\m14_01_00_00\\h14_01_00_00.hkxbhd", L"map\\m14_01_00_00\\h14_01_00_00.hkxbdt",
-        L"map\\m14_01_00_00\\l14_01_00_00.hkxbhd", L"map\\m14_01_00_00\\l14_01_00_00.hkxbdt",
-        L"event\\m10_02_00_00.emevd.dcx", L"event\\m14_01_00_00.emevd.dcx"
+        L"map\\m14_01_00_00\\l14_01_00_00.hkxbhd", L"map\\m14_01_00_00\\l14_01_00_00.hkxbdt"
     };
     for (size_t i = 0; i < sizeof(hellAssets) / sizeof(*hellAssets); ++i)
         if (!_wcsicmp(name, hellAssets[i])) return TRUE;
@@ -44,7 +56,7 @@ static inline DWORD loadRespecOverrides(const wchar_t *root)
     char line[256]; DWORD error = ERROR_SUCCESS;
     while (fgets(line, sizeof(line), file)) {
         size_t n = strcspn(line, "\r\n");
-        if (!n || n >= 128 || respecOverrideCount == 64) { error = ERROR_INVALID_DATA; break; }
+        if (!n || n >= 128 || respecOverrideCount == 128) { error = ERROR_INVALID_DATA; break; }
         line[n] = 0;
         wchar_t *name = respecOverrideNames[respecOverrideCount];
         if (!MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, line, -1, name, 128) || !respecAssetName(name)) { error = ERROR_INVALID_DATA; break; }

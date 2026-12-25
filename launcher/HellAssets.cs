@@ -11,7 +11,7 @@ public static class HellAssets
     public const int HellText = 15000991, FirelinkText = 15000992;
     public const int ToHellFlag = 11025950, ToFirelinkFlag = 11415950;
     const int MenuIndex = 13;
-    static void Need(bool ok, string message) { if (!ok) throw new InvalidDataException("Cursed Arena: " + message); }
+    static void Need(bool ok, string message) { if (!ok) throw new InvalidDataException("Map assets: " + message); }
     static int I(byte[] data, int offset) { Need(offset >= 0 && offset <= data.Length - 4, "invalid asset bounds."); return BitConverter.ToInt32(data, offset); }
     static void Put(byte[] data, int offset, int value) { Array.Copy(BitConverter.GetBytes(value), 0, data, offset, 4); }
     static byte[] Slice(byte[] data, int offset, int length) { Need(offset >= 0 && length >= 0 && offset <= data.Length - length, "invalid asset range."); byte[] result = new byte[length]; Array.Copy(data, offset, result, 0, length); return result; }
@@ -25,7 +25,8 @@ public static class HellAssets
         return File.ReadAllBytes(path);
     }
     static bool Compressed(byte[] b) { return b.Length >= 4 && b[0] == 'D' && b[1] == 'C' && b[2] == 'X' && b[3] == 0; }
-    public static byte[] Reconstruct(string game, string recipe)
+    // Sources already in "generated" replace the installed file, for assets that change twice.
+    public static byte[] Reconstruct(string game, string recipe, Dictionary<string, byte[]> generated = null)
     {
         var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = 8 * 1024 * 1024 };
         var document = new XmlDocument { XmlResolver = null };
@@ -36,12 +37,13 @@ public static class HellAssets
         Need(size > 0 && size <= 64 * 1024 * 1024, "invalid output size.");
         var sources = new List<byte[]>(); var headers = new List<byte[]>();
         foreach (XmlElement e in root.SelectNodes("source")) {
-            byte[] original = ReadGame(game, e.GetAttribute("path"));
+            string path = e.GetAttribute("path"); byte[] original;
+            if (generated == null || !generated.TryGetValue(path.Replace('/', '\\'), out original)) original = ReadGame(game, path);
             int offset = int.Parse(e.GetAttribute("offset")), length = int.Parse(e.GetAttribute("length"));
             byte[] b = length == 0 ? original : Slice(original, offset, length);
             headers.Add(b);
             if (bool.Parse(e.GetAttribute("inflate")) && Compressed(b)) b = StartingClasses.Unpack(b);
-            Need(Hash(b) == e.GetAttribute("sha256"), "unsupported or modified game asset: " + e.GetAttribute("path") + ". Arena generation stopped.");
+            Need(Hash(b) == e.GetAttribute("sha256"), "unsupported or modified game asset: " + path + ". Generation stopped.");
             sources.Add(b);
         }
         using (var output = new MemoryStream()) {
