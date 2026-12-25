@@ -9,10 +9,15 @@ using System.Xml.Serialization;
 
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8", FrameworkDisplayName = ".NET Framework 4.8")]
 
-public class LauncherSettings { public bool ControllerHelper = false; public bool EldenRingInputs = true; public bool Seamless = true; public string SaveMode = "sl2"; public string CustomSaveExtension = ""; }
+public class LauncherSettings { public bool ControllerHelper = false; public bool EldenRingInputs = true; public bool Seamless = true; public bool QScaling = false; public string SaveMode = "sl2"; public string CustomSaveExtension = ""; }
 
 public static class LauncherFiles
 {
+    // Reapplied on every launcher start while the toggle is on, so changes here reach players with the next update.
+    static readonly string[,] QScaling = {
+        { "enemy_health_scaling", "50" }, { "enemy_damage_scaling", "0" }, { "enemy_posture_scaling", "25" },
+        { "boss_health_scaling", "100" }, { "boss_damage_scaling", "0" }, { "boss_posture_scaling", "50" }
+    };
     public static string ReadValue(string text, string section, string key, string fallback)
     {
         Match block = Regex.Match(text, @"(?ims)^\s*\[" + Regex.Escape(section) + @"\][^\r\n]*\r?\n(?<body>.*?)(?=^\s*\[|\z)");
@@ -37,6 +42,16 @@ public static class LauncherFiles
         if (!section.Success || !Regex.IsMatch(section.Groups["body"].Value, @"(?im)^[ \t]*save_file_extension[ \t]*=")) throw new InvalidOperationException("The Seamless settings are missing save_file_extension in [SAVE].");
         Group body = section.Groups["body"];
         string updated = Regex.Replace(body.Value, @"(?im)^([ \t]*save_file_extension[ \t]*=[ \t]*)[^\r\n]*", m => m.Groups[1].Value + extension.ToUpperInvariant());
+        return text.Substring(0, body.Index) + updated + text.Substring(body.Index + body.Length);
+    }
+    public static string SetQScaling(string text) {
+        Group body = Regex.Match(text, @"(?ims)^\s*\[SCALING\][^\r\n]*\r?\n(?<body>.*?)(?=^\s*\[|\z)").Groups["body"];
+        string updated = body.Value;
+        for (int i = 0; i < QScaling.GetLength(0); i++) {
+            string key = QScaling[i, 0], value = QScaling[i, 1], pattern = @"(?im)^([ \t]*" + key + @"[ \t]*=[ \t]*)[^\r\n]*";
+            if (!Regex.IsMatch(updated, pattern)) throw new InvalidOperationException("The Seamless settings are missing " + key + " in [SCALING].");
+            updated = Regex.Replace(updated, pattern, m => m.Groups[1].Value + value);
+        }
         return text.Substring(0, body.Index) + updated + text.Substring(body.Index + body.Length);
     }
     public static void RequireRealDirectory(string path)
@@ -79,7 +94,7 @@ public static class LauncherFiles
 public sealed partial class LauncherWindow : Form
 {
     readonly string repository, settingsPath, iniPath;
-    readonly CheckBox seamless = new AccentCheckBox(), controllerHelper = new AccentCheckBox(), eldenRingInputs = new AccentCheckBox();
+    readonly CheckBox seamless = new AccentCheckBox(), qScaling = new AccentCheckBox(), controllerHelper = new AccentCheckBox(), eldenRingInputs = new AccentCheckBox();
     readonly TextBox password = new TextBox();
     readonly RadioButton sl2 = new RadioButton(), co2 = new RadioButton(), custom = new RadioButton();
     readonly TextBox customExtension = new TextBox();
@@ -104,7 +119,7 @@ public sealed partial class LauncherWindow : Form
     bool pendingDetailsScroll, autoScrollingDetails;
     [System.Runtime.InteropServices.DllImport("user32.dll")]
     static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
-    sealed class SettingsChange { public bool Seamless; public bool ControllerHelper; public bool EldenRingInputs; public string Password; public string SaveMode; public string CustomExtension; public int Revision; }
+    sealed class SettingsChange { public bool Seamless; public bool QScaling; public bool ControllerHelper; public bool EldenRingInputs; public string Password; public string SaveMode; public string CustomExtension; public int Revision; }
     SettingsChange saving;
     int saveRevision, savedRevision;
     bool saveFailed, closeAfterSave, showInstallSuccess;
@@ -172,7 +187,7 @@ public sealed partial class LauncherWindow : Form
     string SaveMode() { return co2.Checked ? "co2" : custom.Checked ? "custom" : "sl2"; }
     string SaveExtension() { return custom.Checked ? customExtension.Text : co2.Checked ? "co2" : "sl2"; }
     void UpdateSaveInfo() {
-        password.Enabled = seamless.Checked && !worker.IsBusy;
+        password.Enabled = qScaling.Enabled = seamless.Checked && !worker.IsBusy;
         customExtensionGroup.Visible = custom.Checked;
         string extension = SaveExtension();
         string remark = custom.Checked ? CustomRemark : extension.Equals("sl2", StringComparison.OrdinalIgnoreCase) ? Sl2Remark : extension.Equals("co2", StringComparison.OrdinalIgnoreCase) ? Co2Remark : CustomRemark;
@@ -189,7 +204,7 @@ public sealed partial class LauncherWindow : Form
     }
     void StartSaving() {
         if (saveWorker.IsBusy || IsDisposed) return;
-        saving = new SettingsChange { ControllerHelper = controllerHelper.Checked, EldenRingInputs = eldenRingInputs.Checked, Seamless = seamless.Checked, Password = password.Text, SaveMode = SaveMode(), CustomExtension = customExtension.Text, Revision = saveRevision };
+        saving = new SettingsChange { ControllerHelper = controllerHelper.Checked, EldenRingInputs = eldenRingInputs.Checked, Seamless = seamless.Checked, QScaling = qScaling.Checked, Password = password.Text, SaveMode = SaveMode(), CustomExtension = customExtension.Text, Revision = saveRevision };
         try { saveWorker.RunWorkerAsync(saving); }
         catch (Exception ex) { saveFailed = true; closeAfterSave = false; ShowSaveError(ex); }
         UpdatePlayButton(); UpdateButton();
@@ -274,18 +289,19 @@ public sealed partial class LauncherWindow : Form
         }
         UpdatePlayButton(); UpdateButton();
     }
-    void PersistSettings(bool enabled, string selectedPassword, string mode, string customValue, bool helper, bool eldenRing) {
+    void PersistSettings(bool enabled, string selectedPassword, string mode, string customValue, bool helper, bool eldenRing, bool scaling) {
         string extension = mode == "custom" ? customValue : mode;
         if (!Regex.IsMatch(extension ?? "", "^[a-zA-Z0-9]{1,120}$")) throw new InvalidOperationException("Enter a save extension using 1 to 120 letters or numbers after the dot.");
         if (enabled && String.IsNullOrWhiteSpace(selectedPassword)) throw new InvalidOperationException(PasswordPrompt);
         if (enabled && !Installed()) throw new IOException("The Seamless Co-op installation is incomplete.");
         if (Installed()) {
             string original = File.ReadAllText(iniPath), updated = LauncherFiles.SetSaveExtension(LauncherFiles.SetPassword(original, selectedPassword), extension);
+            if (enabled && scaling) updated = LauncherFiles.SetQScaling(updated);
             if (updated != original) LauncherFiles.Write(iniPath, updated);
         }
         var serializer = new XmlSerializer(typeof(LauncherSettings));
         using (var writer = new StringWriter()) {
-            serializer.Serialize(writer, new LauncherSettings { ControllerHelper = helper, EldenRingInputs = eldenRing, Seamless = enabled, SaveMode = mode, CustomSaveExtension = customValue });
+            serializer.Serialize(writer, new LauncherSettings { ControllerHelper = helper, EldenRingInputs = eldenRing, Seamless = enabled, QScaling = scaling, SaveMode = mode, CustomSaveExtension = customValue });
             LauncherFiles.Write(settingsPath, writer.ToString().Replace("encoding=\"utf-16\"", "encoding=\"utf-8\""));
         }
     }
@@ -297,7 +313,7 @@ public sealed partial class LauncherWindow : Form
     void SetBusy(bool busy) {
         check.Enabled = downloadCoop.Enabled = !busy;
         UpdatePlayButton();
-        seamless.Enabled = !busy && Installed(); password.Enabled = !busy && seamless.Checked;
+        seamless.Enabled = !busy && Installed(); password.Enabled = qScaling.Enabled = !busy && seamless.Checked;
         controllerHelper.Enabled = eldenRingInputs.Enabled = !busy;
         sl2.Enabled = co2.Enabled = custom.Enabled = customExtension.Enabled = !busy;
         UseWaitCursor = busy; UpdateButton();

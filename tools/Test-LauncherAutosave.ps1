@@ -16,7 +16,16 @@ function Wait-Save($form, $failure = $false) {
     Assert ((Field $form 'saveFailed') -eq $failure) 'Unexpected autosave result.'
 }
 $iniPath = Join-Path $temporary 'SeamlessCoop_here\SeamlessCoop\ds1sc_settings.ini'
-$ini = "; preserve comments`r`n[PASSWORD]`r`ncooppassword = initial`r`n[SAVE]`r`nsave_file_extension = co2`r`n"
+$ini = "; preserve comments`r`n[PASSWORD]`r`ncooppassword = initial`r`n[SAVE]`r`nsave_file_extension = co2`r`n[SCALING]`r`n"
+$scaling = [ordered]@{ enemy_health = 50; enemy_damage = 0; enemy_posture = 25; boss_health = 100; boss_damage = 0; boss_posture = 50 }
+foreach ($key in $scaling.Keys) { $ini += "${key}_scaling = 7`r`n" }
+function Assert-Scaling($expected, $message) {
+    $text = [IO.File]::ReadAllText($iniPath)
+    foreach ($key in $scaling.Keys) {
+        $value = if ($null -eq $expected) { $scaling[$key] } else { $expected }
+        Assert ([LauncherFiles]::ReadValue($text, 'SCALING', "${key}_scaling", '') -eq [string]$value) "$message ($key)"
+    }
+}
 [IO.File]::WriteAllText($iniPath, $ini)
 [IO.File]::WriteAllText((Join-Path $temporary 'SeamlessCoop_here\SeamlessCoop\ds1sc.dll'), 'fixture, never loaded')
 [IO.File]::WriteAllText((Join-Path $temporary 'SeamlessCoop_here\SeamlessCoop\locale\english.json'), '{}')
@@ -37,6 +46,12 @@ try {
     Assert ($play.Enabled) 'Play did not enable after latest edit was saved.'
     Assert ([LauncherFiles]::ReadValue([IO.File]::ReadAllText($iniPath), 'PASSWORD', 'cooppassword', '') -eq 'final edit') 'Autosave missed the latest password.'
     Assert ([IO.File]::ReadAllText($iniPath).Contains('; preserve comments')) 'Autosave changed unrelated INI content.'
+    $scalingToggle = Field $form 'qScaling'
+    Assert (-not $scalingToggle.Checked) 'Q Scaling must default off.'
+    Assert-Scaling 7 'Scaling changed while the toggle was off.'
+    $scalingToggle.Checked = $true
+    Wait-Save $form
+    Assert-Scaling $null 'Q Scaling was not applied.'
     # Simulate a real disk-save failure with a locked settings file.
     $settingsPath = Join-Path $temporary '.local\launcher.xml'
     $lock = [IO.File]::Open($settingsPath, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::Read)
@@ -68,5 +83,13 @@ try {
     while (-not $form.IsDisposed -and [DateTime]::UtcNow -lt $limit) { [Windows.Forms.Application]::DoEvents(); Start-Sleep -Milliseconds 10 }
     Assert ($form.IsDisposed) 'Window did not close after saving.'
     Assert ([LauncherFiles]::ReadValue([IO.File]::ReadAllText($iniPath), 'PASSWORD', 'cooppassword', '') -eq 'save on close') 'Close lost the pending edit.'
+    # Stale values, as after a launcher update with new scaling, are replaced on the next start.
+    [IO.File]::WriteAllText($iniPath, ([IO.File]::ReadAllText($iniPath) -replace '(?m)(_scaling = )\d+', '${1}7'))
+    $form = New-Object LauncherWindow($temporary, $false)
+    $form.Opacity = 0; $form.ShowInTaskbar = $false; $form.StartPosition = [Windows.Forms.FormStartPosition]::Manual
+    $form.Location = New-Object Drawing.Point(-32000, -32000); $form.Show()
+    Wait-Save $form
+    Assert (Field $form 'qScaling').Checked 'Q Scaling toggle was not remembered.'
+    Assert-Scaling $null 'Q Scaling was not reapplied on start.'
 } finally { $form.Dispose() }
-Write-Output 'PASS: automatic saves, latest edit persistence, Play disabled while pending and after real save failure, retry recovery, validation, mode switch preservation, close flush, always-visible password, removed Save button. Fixture files only; no game launched.'
+Write-Output 'PASS: automatic saves, latest edit persistence, Play disabled while pending and after real save failure, retry recovery, validation, mode switch preservation, close flush, Q Scaling applied and reapplied on start, always-visible password, removed Save button. Fixture files only; no game launched.'

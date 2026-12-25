@@ -14,6 +14,7 @@
   - Tap Y: Interact (A only confirms in menus)
   - Hold Y + RB / LB: Two-hand the right / left weapon
   - D-pad left / right: Switch between overlapping prompts
+- Optional Q Scaling for NG+ 3 Player (launcher toggle, requires Seamless Co-op). Per extra player: enemies +50% HP, +25% posture; bosses +100% HP, +50% posture; no extra damage
 - Custom save extensions, even without Seamless Co-op
 - All starting classes: SL 1, Vitality 12, every other stat 10
 - Level Up & Respec at every bonfire in the level up screen

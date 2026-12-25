@@ -167,6 +167,7 @@ public sealed partial class LauncherWindow
         update.Anchor = AnchorStyles.Right;
         updateRow.Controls.Add(update, 1, 0); versionGroup.Controls.Add(updateRow);
         seamless.Text = "Enable Seamless Co-op"; seamless.AutoSize = true; coopGroup.Controls.Add(seamless);
+        qScaling.Text = "Q Scaling for NG+ 3 Player"; qScaling.AutoSize = true; coopGroup.Controls.Add(qScaling);
         installedCoop.AutoSize = true; coopGroup.Controls.Add(installedCoop);
         newestCoop.Text = "Newest: Checking..."; newestCoop.AutoSize = true; coopGroup.Controls.Add(newestCoop);
         downloadCoop.Text = "Open Seamless Co-op Download Page"; downloadCoop.AutoSize = true;
@@ -281,6 +282,7 @@ public sealed partial class LauncherWindow
         controllerHelper.Checked = settings.ControllerHelper;
         eldenRingInputs.Checked = settings.EldenRingInputs;
         seamless.Checked = settings.Seamless && Installed();
+        qScaling.Checked = settings.QScaling;
         customExtension.Text = settings.CustomSaveExtension ?? "";
         if (settings.SaveMode == "co2") co2.Checked = true;
         else if (settings.SaveMode == "custom") custom.Checked = true;
@@ -288,10 +290,11 @@ public sealed partial class LauncherWindow
         saveTimer.Tick += delegate { saveTimer.Stop(); StartSaving(); };
         saveWorker.DoWork += delegate(object sender, DoWorkEventArgs e) {
             var change = (SettingsChange)e.Argument;
-            PersistSettings(change.Seamless, change.Password, change.SaveMode, change.CustomExtension, change.ControllerHelper, change.EldenRingInputs);
+            PersistSettings(change.Seamless, change.Password, change.SaveMode, change.CustomExtension, change.ControllerHelper, change.EldenRingInputs, change.QScaling);
         };
         saveWorker.RunWorkerCompleted += SaveCompleted;
         seamless.CheckedChanged += delegate { QueueSave(); };
+        qScaling.CheckedChanged += delegate { QueueSave(); };
         controllerHelper.CheckedChanged += delegate { QueueSave(); };
         eldenRingInputs.CheckedChanged += delegate { QueueSave(); };
         password.TextChanged += delegate { QueueSave(); };
