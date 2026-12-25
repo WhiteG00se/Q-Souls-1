@@ -30,7 +30,7 @@ function Wait-Settings($form) {
     }
     Assert (-not $form.GetType().GetField('saveFailed', $flags).GetValue($form)) 'Settings save failed.'
 }
-$ini = "; keep comment`r`n[PASSWORD]`r`ncooppassword = old`r`n`r`n[SAVE]`r`nsave_file_extension = SL2`r`n"
+$ini = "; keep comment`r`n[PASSWORD]`r`ncooppassword = old`r`n`r`n[SAVE]`r`nsave_file_extension = SL2`r`n[GAMEPLAY]`r`nallow_invaders = 0`r`n"
 $password = 'literal$1\test=123'
 $updated = [LauncherFiles]::SetPassword($ini, $password)
 Assert ($updated -ceq $ini.Replace('old', $password)) 'Password update changed unrelated settings.'
@@ -204,7 +204,7 @@ $archive = [IO.Compression.ZipFile]::Open($zipPath, [IO.Compression.ZipArchiveMo
 try {
     $entries = @{
         'SeamlessCoop/ds1sc.dll' = 'fixture, never loaded'
-        'SeamlessCoop/ds1sc_settings.ini' = "[PASSWORD]`r`ncooppassword = `r`n[SAVE]`r`nsave_file_extension = sl2`r`n"
+        'SeamlessCoop/ds1sc_settings.ini' = "[PASSWORD]`r`ncooppassword = `r`n[SAVE]`r`nsave_file_extension = sl2`r`n[GAMEPLAY]`r`nallow_invaders = 0`r`n"
         'SeamlessCoop/locale/english.json' = '{}'
     }
     foreach ($name in $entries.Keys) {

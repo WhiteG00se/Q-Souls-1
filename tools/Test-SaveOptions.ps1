@@ -7,7 +7,7 @@ New-Item -ItemType Directory -Path (Join-Path $package 'locale') -Force | Out-Nu
 Add-Type -AssemblyName System.Windows.Forms
 [void][Reflection.Assembly]::LoadFrom((Join-Path $repository '_launch-Q-Souls-1.exe'))
 $iniPath = Join-Path $package 'ds1sc_settings.ini'
-[IO.File]::WriteAllText($iniPath, "[PASSWORD]`r`ncooppassword = test-party`r`n[SAVE]`r`nsave_file_extension = co2`r`n")
+[IO.File]::WriteAllText($iniPath, "[PASSWORD]`r`ncooppassword = test-party`r`n[SAVE]`r`nsave_file_extension = co2`r`n[GAMEPLAY]`r`nallow_invaders = 0`r`n")
 [IO.File]::WriteAllText((Join-Path $package 'ds1sc.dll'), 'fixture, never loaded')
 [IO.File]::WriteAllText((Join-Path $package 'locale\english.json'), '{}')
 $flags = [Reflection.BindingFlags]'Instance,NonPublic'

@@ -16,7 +16,7 @@ function Wait-Save($form, $failure = $false) {
     Assert ((Field $form 'saveFailed') -eq $failure) 'Unexpected autosave result.'
 }
 $iniPath = Join-Path $temporary 'SeamlessCoop_here\SeamlessCoop\ds1sc_settings.ini'
-$ini = "; preserve comments`r`n[PASSWORD]`r`ncooppassword = initial`r`n[SAVE]`r`nsave_file_extension = co2`r`n[SCALING]`r`n"
+$ini = "; preserve comments`r`n[PASSWORD]`r`ncooppassword = initial`r`n[SAVE]`r`nsave_file_extension = co2`r`n[GAMEPLAY]`r`nallow_invaders = 1`r`n[SCALING]`r`n"
 $scaling = [ordered]@{ enemy_health = 50; enemy_damage = 0; enemy_posture = 25; boss_health = 100; boss_damage = 0; boss_posture = 50 }
 foreach ($key in $scaling.Keys) { $ini += "${key}_scaling = 7`r`n" }
 function Assert-Scaling($expected, $message) {
@@ -25,6 +25,9 @@ function Assert-Scaling($expected, $message) {
         $value = if ($null -eq $expected) { $scaling[$key] } else { $expected }
         Assert ([LauncherFiles]::ReadValue($text, 'SCALING', "${key}_scaling", '') -eq [string]$value) "$message ($key)"
     }
+}
+function Assert-Invaders($expected, $message) {
+    Assert ([LauncherFiles]::ReadValue([IO.File]::ReadAllText($iniPath), 'GAMEPLAY', 'allow_invaders', '') -eq $expected) $message
 }
 [IO.File]::WriteAllText($iniPath, $ini)
 [IO.File]::WriteAllText((Join-Path $temporary 'SeamlessCoop_here\SeamlessCoop\ds1sc.dll'), 'fixture, never loaded')
@@ -52,6 +55,12 @@ try {
     $scalingToggle.Checked = $true
     Wait-Save $form
     Assert-Scaling $null 'Q Scaling was not applied.'
+    $invasionToggle = Field $form 'disableInvasions'
+    Assert $invasionToggle.Checked 'Disable Invasions must default on.'
+    Assert-Invaders '0' 'Invasions were not disabled by default.'
+    $invasionToggle.Checked = $false
+    Wait-Save $form
+    Assert-Invaders '1' 'Invasions were not enabled.'
     # Simulate a real disk-save failure with a locked settings file.
     $settingsPath = Join-Path $temporary '.local\launcher.xml'
     $lock = [IO.File]::Open($settingsPath, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::Read)
@@ -91,5 +100,7 @@ try {
     Wait-Save $form
     Assert (Field $form 'qScaling').Checked 'Q Scaling toggle was not remembered.'
     Assert-Scaling $null 'Q Scaling was not reapplied on start.'
+    Assert (-not (Field $form 'disableInvasions').Checked) 'Disable Invasions toggle was not remembered.'
+    Assert-Invaders '1' 'Invasions were disabled again on start.'
 } finally { $form.Dispose() }
-Write-Output 'PASS: automatic saves, latest edit persistence, Play disabled while pending and after real save failure, retry recovery, validation, mode switch preservation, close flush, Q Scaling applied and reapplied on start, always-visible password, removed Save button. Fixture files only; no game launched.'
+Write-Output 'PASS: automatic saves, latest edit persistence, Play disabled while pending and after real save failure, retry recovery, validation, mode switch preservation, close flush, Q Scaling applied and reapplied on start, Disable Invasions, always-visible password, removed Save button. Fixture files only; no game launched.'
