@@ -263,7 +263,6 @@ struct Renderer {
                 while (*body=='\n') ++body;
                 // Use the same inset as the divider, with separate label/value columns.
                 rect.left=(LONG)height*3; rect.right=(LONG)width-(LONG)height*3;
-                rect.top=(LONG)height*5;
                 while (*body) {
                     const char *rowEnd=strchr(body,'\n'), *value=strchr(body,'<');
                     bool selected=body[0]=='>', row=selected || (body[0]==' ' && body[1]==' ');
@@ -285,7 +284,7 @@ struct Renderer {
                     drawn=DrawTextA(dc,body,labelLength,&labelBox,DT_LEFT|DT_VCENTER|DT_SINGLELINE|DT_NOPREFIX)!=0 && drawn;
                     int valueLength=rowEnd ? (int)(rowEnd-value) : (int)strlen(value);
                     if (valueLength) drawn=DrawTextA(dc,value,valueLength,&valueBox,DT_RIGHT|DT_VCENTER|DT_SINGLELINE|DT_NOPREFIX)!=0 && drawn;
-                    rect.top+=(LONG)height*3;
+                    rect.top+=(LONG)height*5/2;
                     if (!rowEnd) break;
                     body=rowEnd+1;
                 }

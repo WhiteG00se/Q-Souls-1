@@ -17,7 +17,7 @@
 
 namespace {
 constexpr int highestLevel=713;
-constexpr unsigned auraRow=4, capRow=5, cycleRow=6;
+constexpr unsigned auraRow=4, ammoRow=5, capRow=6, cycleRow=7;
 constexpr int requestFlag=70000980, doneFlag=70000981, readyFlag=70000983;
 NativeCalls openingHook;
 QualityCamera camera;
@@ -52,6 +52,7 @@ uintptr_t pointer(uintptr_t address)
 #include "NewGameCycle.h"
 #include "Durability.h"
 #include "AuraEffects.h"
+#include "Ammo.h"
 volatile LONG *flagWord()
 {
     uintptr_t address=pointer(pointer(flagsGlobal));
@@ -128,11 +129,13 @@ void moveSetting(int direction)
     if (!selectedRow) { moveLimit(direction); return; }
     if (selectedRow==cycleRow) { saveFailed=false; moveCycle(direction); return; }
     if (selectedRow==capRow) { moveCap(direction*LevelCapStep); return; }
-    if (selectedRow==3 || selectedRow==auraRow) {
+    if (selectedRow==3 || selectedRow==auraRow || selectedRow==ammoRow) {
         bool enabled=direction>0;
-        std::atomic<bool> &setting=selectedRow==3 ? durabilityRework : hideAuras;
+        std::atomic<bool> &setting=selectedRow==3 ? durabilityRework : selectedRow==auraRow ? hideAuras : keepAmmo;
         if (enabled==setting.load()) return;
-        saveFailed=!saveSetting(selectedRow==3 ? L"Durability Rework" : L"Hide Aura Effects",enabled);
+        const wchar_t *key=selectedRow==3 ? L"Durability Rework" :
+            selectedRow==auraRow ? L"Hide Aura Effects" : L"Arrows & Bolts aren't consumed";
+        saveFailed=!saveSetting(key,enabled);
         if (!saveFailed) setting.store(enabled);
         return;
     }
@@ -150,6 +153,7 @@ void loadSettings()
     InterlockedExchange(&levelCap,cap<0 || cap>highestLevel ? LevelCapDefault : cap);
     durabilityRework.store(GetPrivateProfileIntW(L"Quality",L"Durability Rework",0,settingsPath)==1);
     hideAuras.store(GetPrivateProfileIntW(L"Quality",L"Hide Aura Effects",1,settingsPath)!=0);
+    keepAmmo.store(GetPrivateProfileIntW(L"Quality",L"Arrows & Bolts aren't consumed",1,settingsPath)!=0);
     fovDegrees=GetPrivateProfileIntW(L"Quality",L"FOVDegrees",qualityDefaultFov,settingsPath);
     distancePercent=GetPrivateProfileIntW(L"Quality",L"CameraDistancePercent",qualityDefaultDistance,settingsPath);
     if (!qualityValid(qualityFovDegrees,fovDegrees)) fovDegrees=qualityDefaultFov;
@@ -172,6 +176,8 @@ BOOL qualityText(char *text,size_t capacity)
                 "Sacrifice rings still break on death." :
             selectedRow==auraRow ? "Hides the glow of rings, gear and buffs around your character. "
                 "Icons, weapon buffs and ailments stay visible." :
+            selectedRow==ammoRow ? "Firing bows, greatbows and crossbows does not consume arrows or bolts. "
+                "You still need at least 1 equipped." :
             fpsStatus.load()<0 ? "FPS module failed. See .local/fps.log." :
             fpsStatus.load()==0 ? "FPS module is starting..." :
             selectedRow==capRow ? editedCap!=levelCap ? "Not active yet. Press A or Enter to apply." :
@@ -181,12 +187,13 @@ BOOL qualityText(char *text,size_t capacity)
         if (editedCap) snprintf(cap,sizeof(cap),"%d%s",editedCap,qualityDefaultLabel(editedCap,LevelCapDefault));
         char cycle[16]; cycleLabel(cycle,sizeof(cycle));
         unsigned fps=g_target_fps.load();
-        snprintf(text,capacity,"Q Souls\n\n%sFPS < %u%s >\n%sFOV (Y axis) < %u\xB0%s >\n%sCamera Distance < %u%%%s >\n%sDurability Rework < %s >\n%sHide Aura Effects < %s >\n%sLevel Cap < %s >\n%sNew Game < %s >%s%s",
+        snprintf(text,capacity,"Q Souls\n\n%sFPS < %u%s >\n%sFOV (Y axis) < %u\xB0%s >\n%sCamera Distance < %u%%%s >\n%sDurability Rework < %s >\n%sHide Aura Effects < %s >\n%sArrows & Bolts aren't consumed < %s >\n%sLevel Cap < %s >\n%sNew Game < %s >%s%s",
             selectedRow==0 ? "> " : "  ",fps,qualityDefaultLabel(fps,qualityDefaultFps),
             selectedRow==1 ? "> " : "  ",fovDegrees,qualityDefaultLabel(fovDegrees,qualityDefaultFov),
             selectedRow==2 ? "> " : "  ",distancePercent,qualityDefaultLabel(distancePercent,qualityDefaultDistance),
             selectedRow==3 ? "> " : "  ",durabilityRework.load() ? "On" : "Off (default)",
             selectedRow==auraRow ? "> " : "  ",hideAuras.load() ? "On (default)" : "Off",
+            selectedRow==ammoRow ? "> " : "  ",keepAmmo.load() ? "On (default)" : "Off",
             selectedRow==capRow ? "> " : "  ",cap,
             selectedRow==cycleRow ? "> " : "  ",cycle,
             *status ? "\n\n" : "",status);
@@ -328,6 +335,7 @@ extern "C" DWORD initializeQualitySettings(const wchar_t *root,void (*log)(const
     if (error) { nativeRestoreCalls(&openingHook); return error; }
     error=installDurability((BYTE *)GetModuleHandleW(nullptr));
     if (!error) error=installAuraEffects((BYTE *)GetModuleHandleW(nullptr));
+    if (!error) error=installAmmo((BYTE *)GetModuleHandleW(nullptr));
     if (error) { qualityCameraRestore(&camera); nativeRestoreCalls(&openingHook); return error; }
     setQualityOverlay(qualityText); setQualityFrame(presented);
     HANDLE thread=CreateThread(nullptr,0,startFps,nullptr,0,nullptr);
