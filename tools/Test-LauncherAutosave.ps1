@@ -17,7 +17,7 @@ function Wait-Save($form, $failure = $false) {
 }
 $iniPath = Join-Path $temporary 'SeamlessCoop_here\SeamlessCoop\ds1sc_settings.ini'
 $ini = "; preserve comments`r`n[PASSWORD]`r`ncooppassword = initial`r`n[SAVE]`r`nsave_file_extension = co2`r`n[GAMEPLAY]`r`nallow_invaders = 1`r`n[SCALING]`r`n"
-$scaling = [ordered]@{ enemy_health = 50; enemy_damage = 0; enemy_posture = 25; boss_health = 100; boss_damage = 0; boss_posture = 50 }
+$scaling = [ordered]@{ enemy_health = 40; enemy_damage = 0; enemy_posture = 0; boss_health = 100; boss_damage = 0; boss_posture = 20 }
 foreach ($key in $scaling.Keys) { $ini += "${key}_scaling = 7`r`n" }
 function Assert-Scaling($expected, $message) {
     $text = [IO.File]::ReadAllText($iniPath)

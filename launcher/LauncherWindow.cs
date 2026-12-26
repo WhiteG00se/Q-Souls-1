@@ -15,8 +15,8 @@ public static class LauncherFiles
 {
     // Reapplied on every launcher start while the toggle is on, so changes here reach players with the next update.
     static readonly string[,] QScaling = {
-        { "enemy_health_scaling", "50" }, { "enemy_damage_scaling", "0" }, { "enemy_posture_scaling", "25" },
-        { "boss_health_scaling", "100" }, { "boss_damage_scaling", "0" }, { "boss_posture_scaling", "50" }
+        { "enemy_health_scaling", "40" }, { "enemy_damage_scaling", "0" }, { "enemy_posture_scaling", "0" },
+        { "boss_health_scaling", "100" }, { "boss_damage_scaling", "0" }, { "boss_posture_scaling", "20" }
     };
     public static string ReadValue(string text, string section, string key, string fallback)
     {
