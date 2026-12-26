@@ -167,8 +167,11 @@ public sealed partial class LauncherWindow
         update.Anchor = AnchorStyles.Right;
         updateRow.Controls.Add(update, 1, 0); versionGroup.Controls.Add(updateRow);
         seamless.Text = "Enable Seamless Co-op"; seamless.AutoSize = true; coopGroup.Controls.Add(seamless);
-        qScaling.Text = "Q Scaling for NG+ 3 Player"; qScaling.AutoSize = true; coopGroup.Controls.Add(qScaling);
-        disableInvasions.Text = "Disable Invasions"; disableInvasions.AutoSize = true; coopGroup.Controls.Add(disableInvasions);
+        qScaling.Text = "Q Scaling for NG+ 3 Player"; qScaling.AutoSize = true;
+        disableInvasions.Text = "Disable Invasions"; disableInvasions.AutoSize = true;
+        var coopOptions = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Dock = DockStyle.Fill, Margin = Padding.Empty };
+        qScaling.Margin = new Padding(3, 3, 20, 3);
+        coopOptions.Controls.Add(qScaling); coopOptions.Controls.Add(disableInvasions); coopGroup.Controls.Add(coopOptions);
         installedCoop.AutoSize = true; coopGroup.Controls.Add(installedCoop);
         newestCoop.Text = "Newest: Checking..."; newestCoop.AutoSize = true; coopGroup.Controls.Add(newestCoop);
         downloadCoop.Text = "Open Seamless Co-op Download Page"; downloadCoop.AutoSize = true;
@@ -220,9 +223,17 @@ public sealed partial class LauncherWindow
                 Process.Start(new ProcessStartInfo("explorer.exe", "\"" + path + "\"") { UseShellExecute = true });
             } catch (Exception ex) { ShowError(ex); }
         };
-        var actions = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Dock = DockStyle.Fill };
+        // Equal percent columns keep all actions on one row, each as wide as the longest label needs.
+        var actions = new TableLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Anchor = AnchorStyles.Left,
+            ColumnCount = 3, RowCount = 1 };
+        actions.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         play.Text = "Play"; check.Text = "Verify setup";
-        foreach (Button button in new[] { play, openSaves, check }) { button.AutoSize = true; actions.Controls.Add(button); }
+        foreach (Button button in new[] { play, openSaves, check }) {
+            button.AutoSize = true; button.Dock = DockStyle.Fill;
+            actions.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100)); actions.Controls.Add(button);
+        }
+        // The default GrowOnly mode keeps oversized buttons after DPI scaling.
+        foreach (Button button in new[] { update, downloadCoop, play, openSaves, check }) button.AutoSizeMode = AutoSizeMode.GrowAndShrink;
         saveGroup.Controls.Add(actions);
         status.AutoSize = true; status.MaximumSize = new Size(550, 0); status.Text = "Ready. Keep Steam running and signed in."; saveGroup.Controls.Add(status);
         details.Multiline = true; details.ReadOnly = true; details.DetectUrls = false; details.ScrollBars = RichTextBoxScrollBars.Vertical;
@@ -307,6 +318,7 @@ public sealed partial class LauncherWindow
         tabBar.BackColor = tabContent.BackColor = layout.BackColor = featuresPanel.BackColor = LauncherTheme.Background;
         featuresCard.BackColor = featuresText.BackColor = LauncherTheme.Surface;
         WireFeatureLinks(FormatFeatures(LauncherFiles.ReadFeatures(Path.Combine(root, "README.md"))));
+        foreach (Button button in new[] { update, play, openSaves, check }) button.Padding = new Padding(10, 4, 10, 4);
         play.BackColor = LauncherTheme.Accent; play.ForeColor = LauncherTheme.AccentInk;
         customExtensionGroup.BackColor = customExtensionPrefix.BackColor = customEntry.BackColor = LauncherTheme.Input;
         status.ForeColor = LauncherTheme.Ember;

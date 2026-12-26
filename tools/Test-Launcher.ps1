@@ -191,6 +191,8 @@ try {
     $form.Show()
     [Windows.Forms.Application]::DoEvents()
     $form.PerformLayout()
+    $actions = @($form.GetType().GetField('check', $flags).GetValue($form).Parent.Controls)
+    Assert (@($actions | Select-Object -ExpandProperty Top -Unique).Count -eq 1 -and @($actions | Select-Object -ExpandProperty Width -Unique).Count -eq 1) 'Action buttons must share one row and width.'
     $bitmap = New-Object Drawing.Bitmap($form.Width, $form.Height)
     try { $form.DrawToBitmap($bitmap, (New-Object Drawing.Rectangle(0, 0, $form.Width, $form.Height))); $bitmap.Save((Join-Path $temporary 'launcher.png')) } finally { $bitmap.Dispose() }
 } finally { $form.Dispose() }
