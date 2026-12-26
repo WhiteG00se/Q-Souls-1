@@ -122,6 +122,9 @@ try {
         }
         else { New-Item -ItemType Junction -Path $linkPath -Target $directory.FullName | Out-Null }
     }
+    . (Join-Path $PSScriptRoot 'Backup-Saves.ps1')
+    $saveRoot = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'NBGI\DARK SOULS REMASTERED'
+    $saveSnapshots = @(Read-SaveSnapshots -SaveRoot $saveRoot -FileName "DRAKS0005.$SaveExtension")
     $previousAppId = $env:SteamAppId
     $previousGameId = $env:SteamGameId
     $previousAudio = $env:QSOULS_SAVED_AUDIO
@@ -138,7 +141,7 @@ try {
         $env:QSOULS_SAVED_AUDIO = $savedAudio -join ','
         $env:QSOULS_SEAMLESS = if ($useSeamless) { '1' } else { '0' }
         $env:QSOULS_SAVE_EXTENSION = $SaveExtension
-        $env:QSOULS_SAVE_ROOT = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'NBGI\DARK SOULS REMASTERED'
+        $env:QSOULS_SAVE_ROOT = $saveRoot
         $gameId = [ExternalModLauncher]::Launch((Join-Path $gamePath 'DarkSoulsRemastered.exe'), $runtimeRoot, [string[]]$dlls)
         Write-Host "Mod loaded. Game process: $gameId"
     }
@@ -152,6 +155,7 @@ try {
         $env:QSOULS_CONTROLLER_HELPER = $previousControllerHelper
         $env:QSOULS_ELDEN_RING_INPUTS = $previousEldenRing
     }
+    Backup-Saves -Snapshots $saveSnapshots -Extension $SaveExtension
     exit 0
 }
 catch {
