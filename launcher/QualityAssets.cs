@@ -57,7 +57,7 @@ public static partial class RespecAssets
     static void OrderBonfireRows(State menu)
     {
         int previous=FindBonfireRow(menu,TextId);
-        foreach (int text in new[] { AttuneMagicText, SellDuplicatesTextId, SellTextId, QSoulsTextId }) {
+        foreach (int text in new[] { AttuneMagicText, UpgradeEquipmentTextId, SellDuplicatesTextId, SellTextId, QSoulsTextId }) {
             int from=FindBonfireRow(menu,text);
             Need(previous>=0 && from>previous,"Unexpected bonfire row order.");
             var row=menu.Enter[from]; menu.Enter.RemoveAt(from); menu.Enter.Insert(++previous,row);

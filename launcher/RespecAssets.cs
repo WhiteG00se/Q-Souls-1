@@ -320,7 +320,7 @@ public static partial class RespecAssets
         foreach (string line in File.ReadAllLines(source, Encoding.UTF8)) {
             if (!line.StartsWith("RESPEC_LOCALE(", StringComparison.Ordinal)) continue;
             var strings = Regex.Matches(line, "\"([^\"]*)\"");
-            if (strings.Count == 6 && strings[0].Groups[1].Value.Equals(language, StringComparison.OrdinalIgnoreCase)) return strings[key].Groups[1].Value;
+            if (strings.Count == 8 && strings[0].Groups[1].Value.Equals(language, StringComparison.OrdinalIgnoreCase)) return strings[key].Groups[1].Value;
         }
         throw new InvalidDataException("Unsupported game language: " + language);
     }

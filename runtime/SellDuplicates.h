@@ -26,6 +26,14 @@ static SellEntry *sellEntry(BYTE *equip, int index)
     return list && list[index].valid ? list + index : NULL;
 }
 
+static BYTE *sellCallTarget(BYTE *site)
+{
+    int32_t relative; memcpy(&relative, site + 1, 4);
+    return *site == 0xe8 ? site + 5 + relative : NULL;
+}
+
+#include "UpgradeEquipment.h"
+
 // Copies to keep, or 0 for items that are never sold here.
 static int sellKeep(const SellEntry *item)
 {
@@ -100,13 +108,9 @@ static void sellShopOpened(void)
     respecRead(respecPointer(sellMenuGlobal) + 0xdd8, &request, 4);
     if (request == SellRequest) sellDuplicates(TRUE);
     else if (request == SellPreviewRequest) sellShowPreview(sellDuplicates(FALSE));
+    else if (request == UpgradeRequest) upgradeEquipment(TRUE);
+    else if (request == UpgradePreviewRequest) upgradeShowPreview(upgradeEquipment(FALSE));
     else sellOpenMenu();
-}
-
-static BYTE *sellCallTarget(BYTE *site)
-{
-    int32_t relative; memcpy(&relative, site + 1, 4);
-    return *site == 0xe8 ? site + 5 + relative : NULL;
 }
 
 static DWORD prepareSellDuplicates(BYTE *image, NativeCalls *hook)
@@ -138,6 +142,8 @@ static DWORD prepareSellDuplicates(BYTE *image, NativeCalls *hook)
     sellMenuGlobal = respecRelative(arguments);
     sellOpenMenu = (void *)hook->target; sellPrice = (void *)price; sellRemove = (void *)sellCallTarget(sold + 19);
     sellEquipped = (void *)worn; sellWeaponParam = (void *)(param - 0x1a);
+    DWORD upgradeError = prepareUpgradeEquipment(image);
+    if (upgradeError) return upgradeError;
     hook->sites[0] = site + 10; hook->count = 1; hook->callback = (void *)sellShopOpened;
     return nativePrepareSites(hook);
 }
