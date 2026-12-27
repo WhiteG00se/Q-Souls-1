@@ -11,10 +11,10 @@ enum {
 
 static PadRemap testPad;
 static DWORD testPacket;
-static WORD seenButtons(PadMode mode, unsigned pairTime, ULONGLONG now, WORD buttons)
+static WORD seenButtons(PadMode mode, ULONGLONG now, WORD buttons)
 {
     XINPUT_STATE state = {.dwPacketNumber = 7, .Gamepad = {.wButtons = buttons, .sThumbLX = 123}};
-    remapPad(&testPad, &state, mode, now, pairTime);
+    remapPad(&testPad, &state, mode, now);
     testPacket = state.dwPacketNumber;
     return state.Gamepad.sThumbLX == 123 ? state.Gamepad.wButtons : 0xffff;
 }
@@ -24,89 +24,79 @@ static int testEldenRingPad(void)
 {
     // Tap Y: one A press on release. A itself does nothing during play.
     resetPad();
-    PAD_CHECK(!seenButtons(PadPlay, 0, 1000, Y) && !seenButtons(PadPlay, 0, 1500, Y) && testPacket == 7);
-    PAD_CHECK(seenButtons(PadPlay, 0, 1510, 0) == A && testPacket == 8);
-    PAD_CHECK(seenButtons(PadPlay, 0, 1510 + PadTapTime - 1, 0) == A && !seenButtons(PadPlay, 0, 1510 + PadTapTime, 0) && testPacket == 9);
-    PAD_CHECK(seenButtons(PadPlay, 0, 2000, A | B) == B && !seenButtons(PadPlay, 0, 2010, A));
+    PAD_CHECK(!seenButtons(PadPlay, 1000, Y) && !seenButtons(PadPlay, 1500, Y) && testPacket == 7);
+    PAD_CHECK(seenButtons(PadPlay, 1510, 0) == A && testPacket == 8);
+    PAD_CHECK(seenButtons(PadPlay, 1510 + PadTapTime - 1, 0) == A && !seenButtons(PadPlay, 1510 + PadTapTime, 0) && testPacket == 9);
+    PAD_CHECK(seenButtons(PadPlay, 2000, A | B) == B && !seenButtons(PadPlay, 2010, A));
     // A second tap during the first press is still a separate press.
     resetPad();
-    seenButtons(PadPlay, 0, 1000, Y);
-    PAD_CHECK(seenButtons(PadPlay, 0, 1010, 0) == A && seenButtons(PadPlay, 0, 1020, Y) == A);
-    PAD_CHECK(!seenButtons(PadPlay, 0, 1030, 0) && seenButtons(PadPlay, 0, 1030 + PadGapTime, 0) == A);
+    seenButtons(PadPlay, 1000, Y);
+    PAD_CHECK(seenButtons(PadPlay, 1010, 0) == A && seenButtons(PadPlay, 1020, Y) == A);
+    PAD_CHECK(!seenButtons(PadPlay, 1030, 0) && seenButtons(PadPlay, 1030 + PadGapTime, 0) == A);
 
     // The game sees a release even if the first press ended between two polls.
     resetPad();
-    seenButtons(PadPlay, 0, 1000, Y);
-    seenButtons(PadPlay, 0, 1010, 0);
-    PAD_CHECK(seenButtons(PadPlay, 0, 1080, Y) == A && !seenButtons(PadPlay, 0, 1095, 0));
-    PAD_CHECK(seenButtons(PadPlay, 0, 1095 + PadGapTime, 0) == A);
+    seenButtons(PadPlay, 1000, Y);
+    seenButtons(PadPlay, 1010, 0);
+    PAD_CHECK(seenButtons(PadPlay, 1080, Y) == A && !seenButtons(PadPlay, 1095, 0));
+    PAD_CHECK(seenButtons(PadPlay, 1095 + PadGapTime, 0) == A);
     // The same after a long frame.
     resetPad();
-    seenButtons(PadPlay, 0, 1000, Y);
-    seenButtons(PadPlay, 0, 1010, 0);
-    PAD_CHECK(seenButtons(PadPlay, 0, 1080, Y) == A && !seenButtons(PadPlay, 0, 1150, 0));
-    PAD_CHECK(seenButtons(PadPlay, 0, 1150 + PadGapTime, 0) == A);
+    seenButtons(PadPlay, 1000, Y);
+    seenButtons(PadPlay, 1010, 0);
+    PAD_CHECK(seenButtons(PadPlay, 1080, Y) == A && !seenButtons(PadPlay, 1150, 0));
+    PAD_CHECK(seenButtons(PadPlay, 1150 + PadGapTime, 0) == A);
     // A queued press is dropped when a menu opens first.
     resetPad();
-    seenButtons(PadPlay, 0, 1000, Y);
-    seenButtons(PadPlay, 0, 1010, 0);
-    seenButtons(PadPlay, 0, 1020, Y);
-    PAD_CHECK(!seenButtons(PadPlay, 0, 1030, 0) && !seenButtons(PadRaw, 0, 1060, 0) && !seenButtons(PadRaw, 0, 1100, 0));
+    seenButtons(PadPlay, 1000, Y);
+    seenButtons(PadPlay, 1010, 0);
+    seenButtons(PadPlay, 1020, Y);
+    PAD_CHECK(!seenButtons(PadPlay, 1030, 0) && !seenButtons(PadRaw, 1060, 0) && !seenButtons(PadRaw, 1100, 0));
 
     // Y + RB: short Y press, no attack and no interaction afterwards.
     resetPad();
-    seenButtons(PadPlay, 0, 1000, Y);
-    PAD_CHECK(seenButtons(PadPlay, 0, 1100, Y | RB) == Y && !seenButtons(PadPlay, 0, 1100 + PadTapTime, Y | RB));
-    PAD_CHECK(!seenButtons(PadPlay, 0, 1300, RB) && !seenButtons(PadPlay, 0, 1400, 0));
-    PAD_CHECK(seenButtons(PadPlay, 0, 1500, RB) == RB);
+    seenButtons(PadPlay, 1000, Y);
+    PAD_CHECK(seenButtons(PadPlay, 1100, Y | RB) == Y && !seenButtons(PadPlay, 1100 + PadTapTime, Y | RB));
+    PAD_CHECK(!seenButtons(PadPlay, 1300, RB) && !seenButtons(PadPlay, 1400, 0));
+    PAD_CHECK(seenButtons(PadPlay, 1500, RB) == RB);
     // Y + LB: long Y press, even after both buttons are released.
     resetPad();
-    seenButtons(PadPlay, 0, 1000, Y);
-    PAD_CHECK(seenButtons(PadPlay, 0, 1100, Y | LB) == Y && seenButtons(PadPlay, 0, 1200, 0) == Y);
-    PAD_CHECK(seenButtons(PadPlay, 0, 1100 + PadHoldTime - 1, 0) == Y && !seenButtons(PadPlay, 0, 1100 + PadHoldTime, 0));
+    seenButtons(PadPlay, 1000, Y);
+    PAD_CHECK(seenButtons(PadPlay, 1100, Y | LB) == Y && seenButtons(PadPlay, 1200, 0) == Y);
+    PAD_CHECK(seenButtons(PadPlay, 1100 + PadHoldTime - 1, 0) == Y && !seenButtons(PadPlay, 1100 + PadHoldTime, 0));
     // Another combination does not cut a long Y press short.
     resetPad();
-    seenButtons(PadPlay, 0, 1000, Y | LB);
-    PAD_CHECK(seenButtons(PadPlay, 0, 1100, 0) == Y && seenButtons(PadPlay, 0, 1200, Y | RB) == Y && testPad.chord == LB);
-    PAD_CHECK(seenButtons(PadPlay, 0, 1000 + PadHoldTime - 1, 0) == Y && !seenButtons(PadPlay, 0, 1000 + PadHoldTime, 0));
-    PAD_CHECK(!seenButtons(PadPlay, 0, 2100, Y) && seenButtons(PadPlay, 0, 2200, Y | RB) == Y && testPad.chord == RB);
+    seenButtons(PadPlay, 1000, Y | LB);
+    PAD_CHECK(seenButtons(PadPlay, 1100, 0) == Y && seenButtons(PadPlay, 1200, Y | RB) == Y && testPad.chord == LB);
+    PAD_CHECK(seenButtons(PadPlay, 1000 + PadHoldTime - 1, 0) == Y && !seenButtons(PadPlay, 1000 + PadHoldTime, 0));
+    PAD_CHECK(!seenButtons(PadPlay, 2100, Y) && seenButtons(PadPlay, 2200, Y | RB) == Y && testPad.chord == RB);
     // A guard that is already up stays up and Y still interacts.
     resetPad();
-    PAD_CHECK(seenButtons(PadPlay, 0, 1000, LB) == LB && seenButtons(PadPlay, 0, 1100, LB | Y) == LB);
-    PAD_CHECK(seenButtons(PadPlay, 0, 1200, LB) == (LB | A));
+    PAD_CHECK(seenButtons(PadPlay, 1000, LB) == LB && seenButtons(PadPlay, 1100, LB | Y) == LB);
+    PAD_CHECK(seenButtons(PadPlay, 1200, LB) == (LB | A));
     // With the guard up, Y + RB still two-hands.
     resetPad();
-    seenButtons(PadPlay, 0, 1000, LB);
-    seenButtons(PadPlay, 0, 1100, LB | Y);
-    PAD_CHECK(seenButtons(PadPlay, 0, 1200, LB | Y | RB) == (LB | Y) && testPad.chord == RB);
+    seenButtons(PadPlay, 1000, LB);
+    seenButtons(PadPlay, 1100, LB | Y);
+    PAD_CHECK(seenButtons(PadPlay, 1200, LB | Y | RB) == (LB | Y) && testPad.chord == RB);
 
-    // A pair time waits for the second shoulder button.
+    // Both shoulder buttons at once count as Y + LB.
     resetPad();
-    seenButtons(PadPlay, 100, 1000, Y);
-    PAD_CHECK(!seenButtons(PadPlay, 100, 1100, Y | RB) && !seenButtons(PadPlay, 100, 1199, Y | RB));
-    PAD_CHECK(seenButtons(PadPlay, 100, 1200, Y | RB) == Y && testPad.chord == RB);
-    PAD_CHECK(!seenButtons(PadPlay, 100, 1200 + PadTapTime, Y | RB));
-    resetPad();
-    seenButtons(PadPlay, 100, 1000, Y);
-    PAD_CHECK(!seenButtons(PadPlay, 100, 1100, Y | RB) && seenButtons(PadPlay, 100, 1150, Y | RB | LB) == Y);
-    PAD_CHECK(testPad.chord == PadShoulders && seenButtons(PadPlay, 100, 1150 + PadHoldTime - 1, 0) == Y);
-    resetPad();
-    seenButtons(PadPlay, 100, 1000, Y);
-    seenButtons(PadPlay, 100, 1100, Y | RB);
-    PAD_CHECK(seenButtons(PadPlay, 100, 1120, 0) == Y); // Released early
+    seenButtons(PadPlay, 1000, Y);
+    PAD_CHECK(seenButtons(PadPlay, 1100, Y | RB | LB) == Y && seenButtons(PadPlay, 1100 + PadHoldTime - 1, 0) == Y);
 
     // Menus see the real controller. Buttons held across a change need a release first.
     resetPad();
-    PAD_CHECK(seenButtons(PadRaw, 0, 1000, A | Y | RB) == (A | Y | RB));
-    PAD_CHECK(seenButtons(PadPlay, 0, 1010, A | Y | RB) == RB && seenButtons(PadPlay, 0, 1020, 0) == 0);
+    PAD_CHECK(seenButtons(PadRaw, 1000, A | Y | RB) == (A | Y | RB));
+    PAD_CHECK(seenButtons(PadPlay, 1010, A | Y | RB) == RB && seenButtons(PadPlay, 1020, 0) == 0);
     resetPad();
-    seenButtons(PadPlay, 0, 1000, Y);
-    PAD_CHECK(!seenButtons(PadRaw, 0, 1010, Y) && !seenButtons(PadRaw, 0, 1020, 0) && seenButtons(PadRaw, 0, 1030, Y) == Y);
+    seenButtons(PadPlay, 1000, Y);
+    PAD_CHECK(!seenButtons(PadRaw, 1010, Y) && !seenButtons(PadRaw, 1020, 0) && seenButtons(PadRaw, 1030, Y) == Y);
     // Holding Y through a menu does not interact afterwards.
     resetPad();
-    seenButtons(PadPlay, 0, 1000, Y);
-    seenButtons(PadRaw, 0, 1010, Y);
-    PAD_CHECK(!seenButtons(PadPlay, 0, 1020, Y) && !seenButtons(PadPlay, 0, 1030, 0));
+    seenButtons(PadPlay, 1000, Y);
+    seenButtons(PadRaw, 1010, Y);
+    PAD_CHECK(!seenButtons(PadPlay, 1020, Y) && !seenButtons(PadPlay, 1030, 0));
     // Neither does a controller that disconnected while Y was held.
     remappedPads[0] = (PadRemap){.previous = Y, .blocked = Y, .interact = TRUE};
     forgetUser(0);
@@ -117,21 +107,21 @@ static int testEldenRingPad(void)
     LONG setting = eldenRingInputs;
     eldenRingInputs = FALSE;
     remappedPads[0] = (PadRemap){.blocked = Y, .interact = TRUE};
-    remapUser(0, &untouched, PadPlay, 0);
+    remapUser(0, &untouched, PadPlay);
     PAD_CHECK(untouched.Gamepad.wButtons == (A | Y) && untouched.dwPacketNumber == 7);
     PAD_CHECK(!remappedPads[0].blocked && !remappedPads[0].interact && !padConnected());
     eldenRingInputs = setting;
     // D-pad left and right switch overlapping prompts instead of weapons, once per press.
     enum { Left = XINPUT_GAMEPAD_DPAD_LEFT, Right = XINPUT_GAMEPAD_DPAD_RIGHT, Up = XINPUT_GAMEPAD_DPAD_UP };
     resetPad();
-    PAD_CHECK(seenButtons(PadPlay, 0, 1000, Right) == Right && !testPad.switched);
-    PAD_CHECK(seenButtons(PadSwitch, 0, 1010, Right) == Right && !testPad.switched);
-    PAD_CHECK(seenButtons(PadSwitch, 0, 1020, Left | Up | A) == Up && testPad.switched == -1);
+    PAD_CHECK(seenButtons(PadPlay, 1000, Right) == Right && !testPad.switched);
+    PAD_CHECK(seenButtons(PadSwitch, 1010, Right) == Right && !testPad.switched);
+    PAD_CHECK(seenButtons(PadSwitch, 1020, Left | Up | A) == Up && testPad.switched == -1);
     testPad.switched = 0;
-    PAD_CHECK(!seenButtons(PadSwitch, 0, 1030, Left) && !testPad.switched && !seenButtons(PadPlay, 0, 1040, Left));
-    seenButtons(PadSwitch, 0, 1050, 0);
-    seenButtons(PadSwitch, 0, 1060, Right);
-    PAD_CHECK(testPad.switched == 1 && !seenButtons(PadPlay, 0, 1070, 0) && !testPad.switched);
+    PAD_CHECK(!seenButtons(PadSwitch, 1030, Left) && !testPad.switched && !seenButtons(PadPlay, 1040, Left));
+    seenButtons(PadSwitch, 1050, 0);
+    seenButtons(PadSwitch, 1060, Right);
+    PAD_CHECK(testPad.switched == 1 && !seenButtons(PadPlay, 1070, 0) && !testPad.switched);
     remappedPads[1] = (PadRemap){.switched = -1};
     PAD_CHECK(switchPrompt(FALSE) && switchBack && !switchPrompt(FALSE) && switchBack);
     PAD_CHECK(switchPrompt(TRUE) && !switchBack);
@@ -140,7 +130,7 @@ static int testEldenRingPad(void)
     remappedPads[1] = (PadRemap){0};
     // Popups accept both A and Y.
     resetPad();
-    PAD_CHECK(seenButtons(PadPopup, 0, 1000, A) == A && !seenButtons(PadPopup, 0, 1010, Y) && seenButtons(PadPopup, 0, 1020, 0) == A);
+    PAD_CHECK(seenButtons(PadPopup, 1000, A) == A && !seenButtons(PadPopup, 1010, Y) && seenButtons(PadPopup, 1020, 0) == A);
     return 0;
 }
 

@@ -24,9 +24,8 @@ typedef struct {
     WORD previous, output;
     WORD blocked; // held buttons the game must not see until they are released
     WORD chord;   // shoulders of the latest Y combination
-    BOOL interact, choosing;
+    BOOL interact;
     int switched; // -1 for the previous prompt, 1 for the next one
-    ULONGLONG chordTime;
     DWORD changes;
     PadPulse a, y;
 } PadRemap;
@@ -42,8 +41,7 @@ static inline void padPress(PadPulse *pulse, BOOL down, ULONGLONG now, unsigned 
     pulse->until = pulse->from + duration;
 }
 
-// pairTime is how long to wait for the second shoulder button of Y + RB + LB.
-static inline void remapPad(PadRemap *pad, XINPUT_STATE *state, PadMode mode, ULONGLONG now, unsigned pairTime)
+static inline void remapPad(PadRemap *pad, XINPUT_STATE *state, PadMode mode, ULONGLONG now)
 {
     WORD raw = state->Gamepad.wButtons, fresh = raw & ~pad->previous;
     pad->previous = raw;
@@ -55,9 +53,9 @@ static inline void remapPad(PadRemap *pad, XINPUT_STATE *state, PadMode mode, UL
         pad->blocked |= fresh & PadSides;
     }
     if (mode == PadRaw) {
-        // Opening a menu cancels every press that is running, queued or still being decided.
+        // Opening a menu cancels every press that is running or queued.
         pad->a.until = pad->y.until = 0;
-        pad->interact = pad->choosing = FALSE;
+        pad->interact = FALSE;
     } else {
         pad->blocked |= raw & XINPUT_GAMEPAD_Y;
         if (fresh & XINPUT_GAMEPAD_Y) pad->interact = TRUE;
@@ -66,18 +64,12 @@ static inline void remapPad(PadRemap *pad, XINPUT_STATE *state, PadMode mode, UL
         if (shoulders && (raw & XINPUT_GAMEPAD_Y)) {
             // Let a running Y press finish: cut short, a long one would count as a tap.
             if (!(pad->blocked & PadShoulders) && now >= pad->y.until) {
-                pad->choosing = TRUE;
-                pad->chordTime = now;
-                pad->chord = 0;
+                pad->chord = shoulders;
+                padPress(&pad->y, pad->output & XINPUT_GAMEPAD_Y, now, shoulders == XINPUT_GAMEPAD_RIGHT_SHOULDER ? PadTapTime : PadHoldTime);
             }
-            if (pad->choosing) pad->chord |= shoulders;
             pad->blocked |= shoulders;
             pad->interact = FALSE;
         }
-    }
-    if (pad->choosing && (now - pad->chordTime >= pairTime || pad->chord == PadShoulders || !(raw & XINPUT_GAMEPAD_Y))) {
-        pad->choosing = FALSE;
-        padPress(&pad->y, pad->output & XINPUT_GAMEPAD_Y, now, pad->chord == XINPUT_GAMEPAD_RIGHT_SHOULDER ? PadTapTime : PadHoldTime);
     }
     if (pad->interact && !(raw & XINPUT_GAMEPAD_Y)) {
         pad->interact = FALSE;
@@ -124,7 +116,7 @@ static inline void forgetUser(DWORD user)
     if (user < XUSER_MAX_COUNT) remappedPads[user] = (PadRemap){0};
 }
 
-static inline void remapUser(DWORD user, XINPUT_STATE *state, PadMode mode, unsigned pairTime)
+static inline void remapUser(DWORD user, XINPUT_STATE *state, PadMode mode)
 {
     if (user >= XUSER_MAX_COUNT) return;
     if (!eldenRingInputs) {
@@ -132,5 +124,5 @@ static inline void remapUser(DWORD user, XINPUT_STATE *state, PadMode mode, unsi
         return;
     }
     padSeen = GetTickCount64();
-    remapPad(&remappedPads[user], state, mode, padSeen, pairTime);
+    remapPad(&remappedPads[user], state, mode, padSeen);
 }

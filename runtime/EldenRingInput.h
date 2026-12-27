@@ -31,7 +31,7 @@ static PadMode eldenRingMode(void)
 
 static void remapEldenRing(DWORD user, XINPUT_STATE *state, BOOL captured)
 {
-    remapUser(user, state, captured ? PadRaw : eldenRingMode(), 0);
+    remapUser(user, state, captured ? PadRaw : eldenRingMode());
 }
 
 // The game's "switch prompt" button check, which runs every frame during play.
