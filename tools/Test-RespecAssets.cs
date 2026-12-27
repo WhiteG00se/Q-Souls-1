@@ -75,25 +75,28 @@ public static class RespecAssetChecks
         }
         Check(centered==1,"Exactly one native list parent centered.");
     }
-    static void CheckQualityMenu(SortedDictionary<long,RespecAssets.State> states, RespecAssets.State menu)
+    static void CheckPanelFlow(SortedDictionary<long,RespecAssets.State> states, RespecAssets.State menu, RespecAssets.Command entry, RespecAssets.Condition branch, int index, int textId, int requestFlag)
     {
-        int level=menu.Enter.FindIndex(c=>c.Id==19 && N(c.Args[1])==RespecAssets.TextId);
-        int[] order={15000130,RespecAssets.UpgradeEquipmentTextId,RespecAssets.SellDuplicatesTextId,RespecAssets.SellTextId,RespecAssets.QSoulsTextId};
-        for(int row=0;row<order.Length;row++) Check(menu.Enter[level+1+row].Id==19 && N(menu.Enter[level+1+row].Args[1])==order[row],"Attune Magic, upgrade, sell rows and Q Souls follow Level Up.");
-        var entry=menu.Enter[level+5];
-        Check(entry.Id==19 && N(entry.Args[0])==14 && N(entry.Args[1])==RespecAssets.QSoulsTextId && N(entry.Args[2])==RespecAssets.QualityReady,"Q Souls available only with a healthy custom panel.");
-        var branch=menu.Conditions[menu.Conditions.Count-1];
-        Check(Equal(branch.Eval,new byte[]{0x57,0x84,0x4e,0x95,0xa1}),"Native result 14 opens Q Souls.");
+        Check(entry.Id==19 && N(entry.Args[0])==index && N(entry.Args[1])==textId && N(entry.Args[2])==RespecAssets.QualityReady,"Custom panel available only when healthy.");
+        Check(Equal(branch.Eval,new byte[]{0x57,0x84,(byte)(64+index),0x95,0xa1}),"Native result opens custom panel.");
         var open=states[branch.Target]; var wait=states[open.Conditions[0].Target];
         Check(open.Enter.Count==3 && open.Enter[0].Id==67,"Native bonfire list is force-closed before the custom panel.");
         Check(open.Enter[1].Id==11 && N(open.Enter[1].Args[0])==RespecAssets.QualityDone && N(open.Enter[1].Args[1])==0,"Stale completion cleared.");
-        Check(open.Enter[2].Id==11 && N(open.Enter[2].Args[0])==RespecAssets.QualityRequest && N(open.Enter[2].Args[1])==1,"Panel opened through the reference request bridge.");
-        Check(wait.Enter.Count==0 && wait.Exit.Count==1 && wait.Exit[0].Id==11 && N(wait.Exit[0].Args[0])==RespecAssets.QualityRequest && N(wait.Exit[0].Args[1])==0,"Every wait exit releases panel ownership.");
+        Check(open.Enter[2].Id==11 && N(open.Enter[2].Args[0])==requestFlag && N(open.Enter[2].Args[1])==1,"Panel opened through the reference request bridge.");
+        Check(wait.Enter.Count==0 && wait.Exit.Count==1 && wait.Exit[0].Id==11 && N(wait.Exit[0].Args[0])==requestFlag && N(wait.Exit[0].Args[1])==0,"Every wait exit releases panel ownership.");
         var back=states[wait.Conditions[wait.Conditions.Count-1].Target];
         Check(back.Enter.Count==2 && back.Conditions[0].Target==menu.Id,"Back clears bridge state before rebuilding bonfire.");
         int i=0; foreach(var c in states[20].Conditions) if(c.Target!=menu.Id) Check(Condition(wait.Conditions[i++])==Condition(c),"Native death/range/network interruptions preserved.");
         Check(wait.Conditions.Count==i+2,"Only done and renderer-loss exits added.");
         foreach(var state in new[]{open,wait,back}) foreach(var c in state.Enter) Check(c.Id!=10 && c.Id!=19 && c.Id!=20,"No native submenu or hidden list rows exist.");
+    }
+    static void CheckQualityMenu(SortedDictionary<long,RespecAssets.State> states, RespecAssets.State menu)
+    {
+        int level=menu.Enter.FindIndex(c=>c.Id==19 && N(c.Args[1])==RespecAssets.TextId);
+        int[] order={15000130,RespecAssets.UpgradeEquipmentTextId,RespecAssets.SellDuplicatesTextId,RespecAssets.SellTextId,RespecAssets.QSoulsTextId,RespecAssets.ArmorTextId};
+        for(int row=0;row<order.Length;row++) Check(menu.Enter[level+1+row].Id==19 && N(menu.Enter[level+1+row].Args[1])==order[row],"Attune Magic, upgrade, sell rows, Q Souls and Optimize Armor follow Level Up.");
+        CheckPanelFlow(states,menu,menu.Enter[level+5],menu.Conditions[menu.Conditions.Count-2],14,RespecAssets.QSoulsTextId,RespecAssets.QualityRequest);
+        CheckPanelFlow(states,menu,menu.Enter[level+6],menu.Conditions[menu.Conditions.Count-1],18,RespecAssets.ArmorTextId,RespecAssets.ArmorRequest);
     }
 
     static void CheckConfirmMenu(SortedDictionary<long,RespecAssets.State> states, RespecAssets.State menu, RespecAssets.State confirm, int previewReq, int textId, int applyReq)
@@ -116,7 +119,7 @@ public static class RespecAssetChecks
 
     static void CheckSellMenu(SortedDictionary<long,RespecAssets.State> states, RespecAssets.State menu)
     {
-        int branches=menu.Conditions.Count-4;
+        int branches=menu.Conditions.Count-5;
         int[] textIds={RespecAssets.SellTextId,RespecAssets.SellDuplicatesTextId,RespecAssets.UpgradeEquipmentTextId};
         for (int i=0;i<3;i++) {
             var row=menu.Enter.Find(c=>c.Id==19 && N(c.Args[1])==textIds[i]);
@@ -156,10 +159,11 @@ public static class RespecAssetChecks
                     Check(general || a.Name.EndsWith("\\Event_text_.fmg"),"Only bonfire and Free Points labels changed.");
                     var oldTexts=Texts(a.Bytes); var newTexts=Texts(b.Bytes);
                     string language=pair.Key.Split('\\')[1];
-                    Check(newTexts.Count==oldTexts.Count+(general?1:7),"Expected added label count.");
+                    Check(newTexts.Count==oldTexts.Count+(general?1:8),"Expected added label count.");
                     Check(newTexts[general?RespecAssets.FreePointsTextId:RespecAssets.TextId]==(general?RespecAssets.FreePointsTitle(language):RespecAssets.Title(language)),"Existing localized feature label preserved.");
                     if (!general) {
                         Check(newTexts[RespecAssets.QSoulsTextId]=="Q Souls","Q Souls is identical in every language.");
+                        Check(newTexts[RespecAssets.ArmorTextId]==RespecAssets.ArmorTitle(language) && newTexts[RespecAssets.ArmorTextId].Length>0,"Localized Optimize Armor title.");
                         for (int id = RespecAssets.SellTextId; id <= RespecAssets.UpgradeConfirmTextId; id++) {
                             bool isConfirm = id == RespecAssets.SellConfirmTextId || id == RespecAssets.UpgradeConfirmTextId;
                             Check(newTexts[id] == RespecAssets.SellText(language, id) && newTexts[id].Length > 0, "Localized sell and upgrade texts.");
@@ -175,18 +179,18 @@ public static class RespecAssetChecks
                 Check(original.Groups.Count == patched.Groups.Count, "No custom state groups added.");
                 foreach (var group in original.Groups) {
                     var updated = patched.Groups[group.Key]; int added=0; foreach(var state in group.Value.Values) foreach(var c in state.Enter) if(c.Bank==1 && c.Id==19 && N(c.Args[1])==15000100) added++;
-                    Check(updated.Count==group.Value.Count+added*10,"Only Q Souls, sell and upgrade states added.");
+                    Check(updated.Count==group.Value.Count+added*13,"Only Q Souls, Optimize Armor, sell and upgrade states added.");
                     foreach (var state in group.Value.Values) {
                         var next = updated[state.Id];
                         bool menu=false; foreach(var c in state.Enter) if(c.Bank==1 && c.Id==19 && N(c.Args[1])==15000100) menu=true;
-                        Check(state.Enter.Count+(menu?6:0)==next.Enter.Count && state.Exit.Count==next.Exit.Count && state.While.Count==next.While.Count && state.Conditions.Count+(menu?4:0)==next.Conditions.Count,"Native counts preserved apart from the bonfire entry.");
+                        Check(state.Enter.Count+(menu?8:0)==next.Enter.Count && state.Exit.Count==next.Exit.Count && state.While.Count==next.While.Count && state.Conditions.Count+(menu?5:0)==next.Conditions.Count,"Native counts preserved apart from the bonfire entry.");
                         if(menu) { CheckQualityMenu(updated,next); CheckSellMenu(updated,next); }
                         for (int j = 0; j < state.Conditions.Count; j++) Check(Condition(state.Conditions[j]) == Condition(next.Conditions[j]), "Native screen opening, interruption, confirmation and saving transitions untouched.");
                         for (int j = 0; j < state.Exit.Count; j++) Check(Command(state.Exit[j]) == Command(next.Exit[j]), "Native exit commands untouched.");
                         for (int j = 0; j < state.While.Count; j++) Check(Command(state.While[j]) == Command(next.While[j]), "Native while commands untouched.");
                         var enter = new List<RespecAssets.Command>(next.Enter);
                         if (menu) { // Take the added rows out and put Attune Magic back.
-                            enter.RemoveAll(c => c.Id == 19 && (N(c.Args[1]) == RespecAssets.QSoulsTextId || N(c.Args[1]) == RespecAssets.SellTextId || N(c.Args[1]) == RespecAssets.SellDuplicatesTextId || N(c.Args[1]) == RespecAssets.UpgradeEquipmentTextId));
+                            enter.RemoveAll(c => c.Id == 19 && (N(c.Args[1]) == RespecAssets.QSoulsTextId || N(c.Args[1]) == RespecAssets.ArmorTextId || N(c.Args[1]) == RespecAssets.SellTextId || N(c.Args[1]) == RespecAssets.SellDuplicatesTextId || N(c.Args[1]) == RespecAssets.UpgradeEquipmentTextId));
                             Predicate<RespecAssets.Command> attune = c => c.Id == 19 && N(c.Args[1]) == 15000130;
                             var row = enter.Find(attune); enter.Remove(row); enter.Insert(state.Enter.FindIndex(attune), row);
                         }

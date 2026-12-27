@@ -18,7 +18,7 @@
 namespace {
 constexpr int highestLevel=713;
 constexpr unsigned auraRow=4, ammoRow=5, capRow=6, cycleRow=7;
-constexpr int requestFlag=70000980, doneFlag=70000981, readyFlag=70000983;
+constexpr int requestFlag=70000980, doneFlag=70000981, armorRequestFlag=70000982, readyFlag=70000983;
 NativeCalls openingHook;
 QualityCamera camera;
 unsigned selectedRow=0, fovDegrees=qualityDefaultFov, distancePercent=qualityDefaultDistance;
@@ -27,7 +27,7 @@ void (*setRegister)(int, int);
 std::atomic<int> fpsStatus{0};
 std::atomic<bool> capturing{false};
 SRWLOCK panelLock=SRWLOCK_INIT;
-bool editing=false, saveFailed=false, renderOK=false;
+bool editing=false, armorMode=false, saveFailed=false, renderOK=false;
 int editedCap=LevelCapDefault; // Only takes effect once confirmed.
 bool askingLower=false, lowerSelected=false; // The panel asks before lowering the player's level.
 int refundedSouls=0;
@@ -84,6 +84,9 @@ bool writableFilePath(const wchar_t *path)
     }
     return true;
 }
+}
+#include "ArmorPanel.h"
+namespace {
 bool saveSetting(const wchar_t *key,unsigned value)
 {
     if (!writableFilePath(settingsPath)) return false;
@@ -159,12 +162,15 @@ void loadSettings()
     if (!qualityValid(qualityFovDegrees,fovDegrees)) fovDegrees=qualityDefaultFov;
     if (!qualityValid(qualityDistances,distancePercent)) distancePercent=qualityDefaultDistance;
     qualityCameraDistance(&camera,distancePercent); qualityCameraFov(&camera,fovDegrees);
+    loadArmorSettings(settingsPath);
 }
 BOOL qualityText(char *text,size_t capacity)
 {
     AcquireSRWLockShared(&panelLock);
     bool show=editing;
-    if (show && askingLower) {
+    if (show && armorMode) {
+        formatArmorPanel(text,capacity,selectedRow,saveFailed);
+    } else if (show && askingLower) {
         snprintf(text,capacity,"Level Cap\n\n%sNo\n%sYes\n\n"
             "This lowers your Soul Level from %d to %d and refunds %d souls. You can't hold more than 999,999,999.\n\n"
             "The points are taken from your highest stats. You can redistribute them for free with Level Up & Respec.",
@@ -206,30 +212,41 @@ void presented(HWND window,BOOL success)
     panelWindow=window; lastFrame=GetTickCount64(); renderOK=success;
     ReleaseSRWLockExclusive(&panelLock);
 }
-void endPanel(ULONGLONG now) { editing=askingLower=saveFailed=false; captureUntil=now+150; }
+void endPanel(ULONGLONG now) { editing=armorMode=askingLower=saveFailed=false; captureUntil=now+150; }
 // This runs on the game's window thread; rendering reads a locked snapshot only.
 void tickPanel(ULONGLONG now,volatile LONG *word,uintptr_t character,bool alive,bool rendering,bool focused,unsigned buttons)
 {
     static unsigned previousButtons=0;
     static ULONGLONG repeatAt=0;
     if (word && ((uintptr_t)word!=lastFlags || character!=lastCharacter)) {
-        setFlag(word,requestFlag,false); setFlag(word,doneFlag,false);
+        setFlag(word,requestFlag,false); setFlag(word,armorRequestFlag,false); setFlag(word,doneFlag,false);
         lastFlags=(uintptr_t)word; lastCharacter=character;
         if (editing) endPanel(now);
     }
     if (word) setFlag(word,readyFlag,alive && rendering);
-    bool request=word && flag(word,requestFlag);
+    bool qualityReq=word && flag(word,requestFlag);
+    bool armorReq=word && flag(word,armorRequestFlag);
+    bool request=armorMode ? armorReq : (qualityReq || armorReq);
     if (editing && (!request || !alive || !word || (!rendering && focused))) {
         endPanel(now); if (request) setFlag(word,doneFlag,true);
     }
-    if (!editing && request && !flag(word,doneFlag) && alive && rendering) {
-        editing=true; selectRow(0); previousButtons=buttons; repeatAt=now+350;
+    if (!editing && (qualityReq || armorReq) && !flag(word,doneFlag) && alive && rendering) {
+        editing=true; armorMode=armorReq && !qualityReq; selectRow(0); previousButtons=buttons; repeatAt=now+350;
     }
     if (editing && focused) {
         unsigned pressed=buttons&~previousButtons;
-        if ((buttons&15) && now>=repeatAt) { pressed|=buttons&15; repeatAt=now+100; }
+        unsigned repeatMask=armorMode ? (15u|96u) : 15u;
+        if ((buttons&repeatMask) && now>=repeatAt) { pressed|=buttons&repeatMask; repeatAt=now+100; }
         if (buttons!=previousButtons) repeatAt=now+350;
-        if (askingLower) {
+        if (armorMode) {
+            if ((pressed&3)==1 && selectedRow) selectRow(selectedRow-1);
+            if ((pressed&3)==2 && selectedRow+1<armorRowCount) selectRow(selectedRow+1);
+            if ((pressed&12)==4) saveFailed=!moveArmorSetting(settingsPath,selectedRow,-1);
+            if ((pressed&12)==8) saveFailed=!moveArmorSetting(settingsPath,selectedRow,1);
+            if ((pressed&96)==32) saveFailed=!moveArmorSetting(settingsPath,selectedRow,-10);
+            if ((pressed&96)==64) saveFailed=!moveArmorSetting(settingsPath,selectedRow,10);
+            if (pressed&16) { setFlag(word,doneFlag,true); endPanel(now); }
+        } else if (askingLower) {
             if (pressed&3) lowerSelected=(pressed&3)==2;
             if (pressed&16) askingLower=false;
             else if (pressed&128) answerLower();

@@ -147,6 +147,7 @@ BOOL replaceImport(void **slot, void *replacement)
 #include "LowerLevel.h"
 #include "RiposteSpells.h"
 #include "SellDuplicates.h"
+#include "OptimizeArmor.h"
 #include "QualityInput.h"
 
 // Explicit initialization lets the launcher report a failure before starting the game.
@@ -193,6 +194,11 @@ __declspec(dllexport) DWORD WINAPI InitializeQSouls(void *unused)
     if (sellError) {
         logMessage("Sell duplicates initialization failed.");
         return sellError;
+    }
+    DWORD armorError = initializeOptimizeArmor();
+    if (armorError) {
+        logMessage("Optimize armor initialization failed.");
+        return armorError;
     }
     DWORD musicError = installTitleMusicHooks();
     if (musicError) return musicError;

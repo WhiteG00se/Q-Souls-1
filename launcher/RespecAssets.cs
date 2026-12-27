@@ -320,7 +320,7 @@ public static partial class RespecAssets
         foreach (string line in File.ReadAllLines(source, Encoding.UTF8)) {
             if (!line.StartsWith("RESPEC_LOCALE(", StringComparison.Ordinal)) continue;
             var strings = Regex.Matches(line, "\"([^\"]*)\"");
-            if (strings.Count == 8 && strings[0].Groups[1].Value.Equals(language, StringComparison.OrdinalIgnoreCase)) return strings[key].Groups[1].Value;
+            if (strings.Count == 9 && strings[0].Groups[1].Value.Equals(language, StringComparison.OrdinalIgnoreCase)) return strings[key].Groups[1].Value;
         }
         throw new InvalidDataException("Unsupported game language: " + language);
     }
@@ -341,7 +341,7 @@ public static partial class RespecAssets
         }
         foreach (string language in Directory.GetDirectories(messages)) {
             string file = Path.Combine(language, "menu.msgbnd.dcx"); Need(File.Exists(file), "Missing required game component: " + file); var binder = new Binder(File.ReadAllBytes(file)); int count = 0;
-            foreach (var entry in binder.Entries) if (entry.Name.EndsWith("\\Event_text_.fmg", StringComparison.OrdinalIgnoreCase)) { entry.Bytes = SellTexts(QualityTexts(PatchFmg(entry.Bytes, Title(Path.GetFileName(language), catalog))), Path.GetFileName(language), catalog); count++; }
+            foreach (var entry in binder.Entries) if (entry.Name.EndsWith("\\Event_text_.fmg", StringComparison.OrdinalIgnoreCase)) { entry.Bytes = SellTexts(QualityTexts(PatchFmg(entry.Bytes, Title(Path.GetFileName(language), catalog)), Path.GetFileName(language), catalog), Path.GetFileName(language), catalog); count++; }
             Need(count > 0, "Event menu text missing: " + file);
             count = 0;
             foreach (var entry in binder.Entries) if (entry.Name.EndsWith("\\Menu_general_text_.fmg", StringComparison.OrdinalIgnoreCase)) {

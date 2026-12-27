@@ -158,7 +158,7 @@ struct Renderer {
     Com<ID3D11SamplerState> sampler;
     Com<ID3D11RasterizerState> raster;
     UINT fontHeight = 0, textWidth = 0, textHeight = 0;
-    char cachedText[512] = {};
+    char cachedText[2048] = {};
 
     void reset()
     {
@@ -260,7 +260,28 @@ struct Renderer {
                 }
                 SetTextColor(dc,RGB(255,255,255)); rect.top=(LONG)height*4;
                 const char *body=line ? line+1 : "";
+                // Optional subtitle line immediately after the title (before the blank line).
+                if (*body && *body!='\n' && body[0]!='>' && !(body[0]==' ' && body[1]==' ')) {
+                    const char *subEnd=strchr(body,'\n');
+                    int subLen=subEnd ? (int)(subEnd-body) : (int)strlen(body);
+                    SetTextColor(dc,RGB(220,205,175));
+                    RECT subBox={(LONG)height*3,(LONG)(height*33/10),(LONG)width-(LONG)height*3,(LONG)(height*48/10)};
+                    drawn=DrawTextA(dc,body,subLen,&subBox,DT_CENTER|DT_VCENTER|DT_SINGLELINE|DT_NOPREFIX)!=0 && drawn;
+                    rect.top=(LONG)height*5;
+                    body=subEnd ? subEnd+1 : "";
+                }
                 while (*body=='\n') ++body;
+                // Use tighter row spacing when many rows are shown so tall panels stay inside the box.
+                int rowLines=0;
+                for (const char *scan=body; *scan; ) {
+                    const char *end=strchr(scan,'\n');
+                    if (scan[0]=='>' || (scan[0]==' ' && scan[1]==' ')) ++rowLines;
+                    else if (*scan=='\n') break;
+                    if (!end) break;
+                    scan=end+1;
+                }
+                LONG rowStep=rowLines>9 ? (LONG)(height*2) : (LONG)(height*5/2);
+                LONG rowBoxHeight=rowLines>9 ? (LONG)(height*17/10) : (LONG)(height*2);
                 // Use the same inset as the divider, with separate label/value columns.
                 rect.left=(LONG)height*3; rect.right=(LONG)width-(LONG)height*3;
                 while (*body) {
@@ -269,7 +290,7 @@ struct Renderer {
                     if (!value || (rowEnd && value>=rowEnd)) value=nullptr;
                     if (!value && row) value=rowEnd ? rowEnd : body+strlen(body); // An answer has no value.
                     if (!value) {
-                        if (*body=='\n') { body++; rect.top+=(LONG)height; continue; }
+                        if (*body=='\n') { body++; rect.top+=rowLines>9 ? (LONG)(height*6/10) : (LONG)height; continue; }
                         SetTextColor(dc,RGB(255,255,255));
                         drawn=DrawTextA(dc,body,-1,&rect,DT_LEFT|DT_TOP|DT_NOPREFIX|DT_WORDBREAK)!=0 && drawn;
                         break;
@@ -280,11 +301,11 @@ struct Renderer {
                     while (labelLength>0 && body[labelLength-1]==' ') --labelLength;
                     RECT labelBox=rect, valueBox=rect;
                     labelBox.right=(LONG)width*3/5; valueBox.left=(LONG)width*3/5;
-                    labelBox.bottom=valueBox.bottom=rect.top+(LONG)height*2;
+                    labelBox.bottom=valueBox.bottom=rect.top+rowBoxHeight;
                     drawn=DrawTextA(dc,body,labelLength,&labelBox,DT_LEFT|DT_VCENTER|DT_SINGLELINE|DT_NOPREFIX)!=0 && drawn;
                     int valueLength=rowEnd ? (int)(rowEnd-value) : (int)strlen(value);
                     if (valueLength) drawn=DrawTextA(dc,value,valueLength,&valueBox,DT_RIGHT|DT_VCENTER|DT_SINGLELINE|DT_NOPREFIX)!=0 && drawn;
-                    rect.top+=(LONG)height*5/2;
+                    rect.top+=rowStep;
                     if (!rowEnd) break;
                     body=rowEnd+1;
                 }
@@ -379,7 +400,7 @@ void report(HRESULT hr)
 HRESULT drawFrame(IDXGISwapChain *chain)
 {
     Lock guard(&renderLock);
-    char quality[512];
+    char quality[2048];
     bool showQuality = qualityText && qualityText(quality, sizeof(quality));
     HRESULT drawn = showQuality ? qualityRenderer.draw(chain, quality, true) :
         isVisible && isVisible() ? renderer.draw(chain) : S_OK;

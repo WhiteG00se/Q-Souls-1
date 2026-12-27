@@ -49,6 +49,10 @@ if ($LASTEXITCODE -ne 0) { throw 'Sell duplicates tests failed.' }
 if ($LASTEXITCODE -ne 0) { throw 'Upgrade equipment test build failed.' }
 & (Join-Path $temporary 'Test-UpgradeEquipment.exe') (Join-Path $game 'DarkSoulsRemastered.exe')
 if ($LASTEXITCODE -ne 0) { throw 'Upgrade equipment tests failed.' }
+& $Compiler @common (Join-Path $PSScriptRoot 'Test-OptimizeArmor.c') -municode -o (Join-Path $temporary 'Test-OptimizeArmor.exe')
+if ($LASTEXITCODE -ne 0) { throw 'Optimize armor test build failed.' }
+& (Join-Path $temporary 'Test-OptimizeArmor.exe') (Join-Path $game 'DarkSoulsRemastered.exe')
+if ($LASTEXITCODE -ne 0) { throw 'Optimize armor tests failed.' }
 & $Compiler @common (Join-Path $PSScriptRoot 'Test-BonfireIds.c') -municode -o (Join-Path $temporary 'Test-BonfireIds.exe')
 if ($LASTEXITCODE -ne 0) { throw 'Bonfire ID test build failed.' }
 & (Join-Path $temporary 'Test-BonfireIds.exe') (Join-Path $game 'DarkSoulsRemastered.exe')

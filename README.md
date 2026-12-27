@@ -30,6 +30,7 @@
 - Upgrade Equipment at every bonfire: after a confirmation, brings every carried weapon, shield and armor piece to the highest upgrade level among carried equipment using the same upgrade materials (each infusion path stays separate; Pyromancy Flames and the Bottomless Box are skipped; no materials or souls spent)
 - Sell Items at every bonfire, with the native sell menu
 - Sell Duplicates at every bonfire: after a confirmation, sells extra copies of armor and shields, and weapons beyond two of each. The most upgraded copies and equipped items are kept
+- Optimize Armor: press SELECT on the Equipment screen to equip the best carried armor into empty slots without exceeding your target equip weight % (default 70%). Configure target weight % and stat multipliers relative to Physical Defense (1.0x) at any bonfire under Optimize Armor (D-pad: 1% / 0.1x; LB / RB or Page Down / Up: 10% / 1.0x)
 - All shop prices reduced to 10%. Items sold more than 10 times by one merchant never resell for more than they cost
 - Every enemy and boss appears twice; a boss fight is won once both copies are dead, and dying brings both back at full HP
 - Harmful falls (5 m and higher) always deal the minimum of about 6% of max HP; bottomless pits still kill

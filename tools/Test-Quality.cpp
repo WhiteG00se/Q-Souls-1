@@ -286,6 +286,30 @@ int wmain(int argc, wchar_t **argv)
     setFlag(&word,requestFlag,true); tick(3000,0,true,true,true,99);
     CHECK(!editing && !flag(&word,requestFlag) && !flag(&word,doneFlag),"loading or character replacement clears stale bridge state");
     tick(3200,0,true,true,true,99); CHECK(!qualityCapture(),"capture released after interruption");
+    // Optimize Armor bonfire panel: defaults, D-pad 1%/0.1x, LB/RB 10%/1.0x, INI persistence.
+    char armorText[2048];
+    setFlag(&word,armorRequestFlag,true); tick(3400,0,true,true,true,99);
+    CHECK(editing && armorMode && qualityText(armorText,sizeof(armorText)) &&
+        strstr(armorText,"Optimize Armor") && strstr(armorText,"Base: Physical Defense (1.0x)") &&
+        strstr(armorText,"> Equip Weight < 70% (default) >") && strstr(armorText,"Poise < 2.5x (default) >"),
+        "armor panel opens with researched defaults");
+    tick(3410,0,true,true,true,99); tick(3420,4,true,true,true,99);
+    CHECK(armorTargetPercent==69 && GetPrivateProfileIntW(L"OptimizeArmor",L"EquipWeightPercent",0,settingsPath)==69,"D-pad left lowers equip weight by 1%");
+    tick(3430,0,true,true,true,99); tick(3440,32,true,true,true,99);
+    CHECK(armorTargetPercent==59 && GetPrivateProfileIntW(L"OptimizeArmor",L"EquipWeightPercent",0,settingsPath)==59,"LB lowers equip weight by 10%");
+    tick(3450,0,true,true,true,99); tick(3460,64,true,true,true,99);
+    CHECK(armorTargetPercent==69,"RB raises equip weight by 10%");
+    tick(3470,0,true,true,true,99); tick(3480,2,true,true,true,99); // Row 1: Strike
+    tick(3490,0,true,true,true,99); tick(3500,8,true,true,true,99);
+    CHECK(armorStatTenths[0]==3,"D-pad right raises multiplier by 0.1x");
+    tick(3510,0,true,true,true,99); tick(3520,64,true,true,true,99);
+    CHECK(armorStatTenths[0]==13,"RB raises multiplier by 1.0x");
+    tick(3530,0,true,true,true,99); tick(3540,32,true,true,true,99);
+    CHECK(armorStatTenths[0]==3,"LB lowers multiplier by 1.0x");
+    loadSettings();
+    CHECK(armorTargetPercent==69 && armorStatTenths[0]==3,"armor settings reload from quality.ini");
+    tick(3550,0,true,true,true,99); tick(3560,16,true,true,true,99);
+    CHECK(!editing && !armorMode && flag(&word,doneFlag),"Back closes armor panel");
     DeleteFileW(saved); VirtualFree(fixture,0,MEM_RELEASE); UnmapViewOfFile(image); CloseHandle(mapping); CloseHandle(file);
     puts("PASS: camera target signatures, executable scaling stubs, defaults/bounds, row selection, persistence/failure handling, New Game cycle; Equipment default on Start opening/reopening, reference panel bridge, FPS limits/persistence, Back/death/loading/render failure cleanup, input release, signatures and live clock.");
     return 0;
