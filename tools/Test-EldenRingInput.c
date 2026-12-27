@@ -40,18 +40,16 @@ static BYTE *callTarget(const BYTE *site)
 static int testHooks(BYTE *image)
 {
     BYTE *switchSite = image + 0x24f9e5, *promptSite = image + 0x54a6b2;
-    SetEnvironmentVariableW(L"QSOULS_ELDEN_RING_INPUTS", L"0");
-    PAD_CHECK(!initializeEldenRingInput(image) && !eldenRingEnabled && callTarget(switchSite) == image + 0x1a4ef0);
     XINPUT_STATE state = {.Gamepad.wButtons = A};
     remapEldenRing(0, &state, FALSE);
     PAD_CHECK(state.Gamepad.wButtons == A && !padConnected());
 
-    SetEnvironmentVariableW(L"QSOULS_ELDEN_RING_INPUTS", L"1");
+    eldenRingInputs = TRUE;
     // An unknown game version leaves every site alone.
     promptSite[1] ^= 1;
-    PAD_CHECK(initializeEldenRingInput(image) && !eldenRingEnabled && callTarget(switchSite) == image + 0x1a4ef0);
+    PAD_CHECK(initializeEldenRingInput(image) && callTarget(switchSite) == image + 0x1a4ef0);
     promptSite[1] ^= 1;
-    PAD_CHECK(!initializeEldenRingInput(image) && eldenRingEnabled);
+    PAD_CHECK(!initializeEldenRingInput(image));
     for (size_t i = 0; i < ARRAYSIZE(eldenRingCalls); ++i) {
         NativeCalls *call = &eldenRingCalls[i];
         PAD_CHECK(callTarget(call->sites[0]) == call->relay && !memcmp(call->relay + 6, &call->callback, 8));

@@ -48,12 +48,11 @@ $settingsPath = Join-Path $temporary '.local\launcher.xml'
 [LauncherFiles]::Write($settingsPath, '<LauncherSettings><Seamless>true</Seamless></LauncherSettings>')
 $serializer = New-Object Xml.Serialization.XmlSerializer([LauncherSettings])
 Assert (-not ([LauncherSettings]::new()).ControllerHelper) 'Controller helper must default off.'
-Assert ([LauncherSettings]::new()).EldenRingInputs 'Elden Ring Inputs must default on.'
-$legacy = [IO.StringReader]::new('<LauncherSettings><Seamless>false</Seamless></LauncherSettings>')
+$legacy = [IO.StringReader]::new('<LauncherSettings><EldenRingInputs>true</EldenRingInputs><Seamless>false</Seamless></LauncherSettings>')
 try {
     $legacySettings = $serializer.Deserialize($legacy)
     Assert (-not $legacySettings.ControllerHelper) 'Legacy settings enabled controller helper.'
-    Assert $legacySettings.EldenRingInputs 'Legacy settings disabled Elden Ring Inputs.'
+    Assert (-not $legacySettings.Seamless) 'Legacy settings with a removed option were not read.'
 } finally { $legacy.Dispose() }
 $stream = [IO.File]::OpenRead($settingsPath)
 try { Assert ($serializer.Deserialize($stream).Seamless) 'Settings overwrite failed.' } finally { $stream.Dispose() }

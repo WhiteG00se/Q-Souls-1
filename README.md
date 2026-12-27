@@ -10,7 +10,7 @@
 - King’s Field IV Title Theme at reduced volume
 - Mod name and version on the title screen
 - Optional controller detection helper
-- Elden Ring Inputs for XInput controllers (launcher toggle, on by default):
+- Elden Ring Inputs+ in Q Souls (off by default), for XInput controllers:
   - Tap Y: Interact (A only confirms in menus)
   - Hold Y + RB / LB: Two-hand the right / left weapon
   - D-pad left / right: Switch between overlapping prompts

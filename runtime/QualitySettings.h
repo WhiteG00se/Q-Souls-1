@@ -11,7 +11,7 @@ BOOL qualityCapture(void);
 void qualityTick(void);
 // Held buttons: up, down, left, right, back, 100 down, 100 up, confirm.
 unsigned qualityButtons(void);
-extern volatile LONG levelCap;
+extern volatile LONG levelCap, eldenRingInputs;
 int playerLevel(void);
 int lowerLevel(int cap, BOOL apply);
 BOOL qualityInputHealthy(void);

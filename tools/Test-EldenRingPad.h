@@ -112,6 +112,15 @@ static int testEldenRingPad(void)
     forgetUser(0);
     forgetUser(XUSER_MAX_COUNT);
     PAD_CHECK(!remappedPads[0].interact && !remappedPads[0].blocked);
+    // Turned off, the controller stays unchanged and nothing is left over from before.
+    XINPUT_STATE untouched = {.dwPacketNumber = 7, .Gamepad.wButtons = A | Y};
+    LONG setting = eldenRingInputs;
+    eldenRingInputs = FALSE;
+    remappedPads[0] = (PadRemap){.blocked = Y, .interact = TRUE};
+    remapUser(0, &untouched, PadPlay, 0);
+    PAD_CHECK(untouched.Gamepad.wButtons == (A | Y) && untouched.dwPacketNumber == 7);
+    PAD_CHECK(!remappedPads[0].blocked && !remappedPads[0].interact && !padConnected());
+    eldenRingInputs = setting;
     // D-pad left and right switch overlapping prompts instead of weapons, once per press.
     enum { Left = XINPUT_GAMEPAD_DPAD_LEFT, Right = XINPUT_GAMEPAD_DPAD_RIGHT, Up = XINPUT_GAMEPAD_DPAD_UP };
     resetPad();

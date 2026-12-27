@@ -17,7 +17,7 @@
 
 namespace {
 constexpr int highestLevel=713;
-constexpr unsigned auraRow=4, ammoRow=5, capRow=6, cycleRow=7;
+constexpr unsigned auraRow=4, ammoRow=5, eldenRow=6, capRow=7, cycleRow=8;
 constexpr int requestFlag=70000980, doneFlag=70000981, armorRequestFlag=70000982, readyFlag=70000983;
 NativeCalls openingHook;
 QualityCamera camera;
@@ -142,6 +142,13 @@ void moveSetting(int direction)
         if (!saveFailed) setting.store(enabled);
         return;
     }
+    if (selectedRow==eldenRow) {
+        LONG enabled=direction>0;
+        if (enabled==eldenRingInputs) return;
+        saveFailed=!saveSetting(L"Elden Ring Inputs+",enabled);
+        if (!saveFailed) InterlockedExchange(&eldenRingInputs,enabled);
+        return;
+    }
     unsigned &current=selectedRow==1 ? fovDegrees : distancePercent;
     unsigned next=selectedRow==1 ? qualityNext(qualityFovDegrees,current,direction,qualityDefaultFov) :
         qualityNext(qualityDistances,current,direction,qualityDefaultDistance);
@@ -157,6 +164,7 @@ void loadSettings()
     durabilityRework.store(GetPrivateProfileIntW(L"Quality",L"Durability Rework",0,settingsPath)==1);
     hideAuras.store(GetPrivateProfileIntW(L"Quality",L"Hide Aura Effects",1,settingsPath)!=0);
     keepAmmo.store(GetPrivateProfileIntW(L"Quality",L"Arrows & Bolts aren't consumed",1,settingsPath)!=0);
+    InterlockedExchange(&eldenRingInputs,GetPrivateProfileIntW(L"Quality",L"Elden Ring Inputs+",0,settingsPath)==1);
     fovDegrees=GetPrivateProfileIntW(L"Quality",L"FOVDegrees",qualityDefaultFov,settingsPath);
     distancePercent=GetPrivateProfileIntW(L"Quality",L"CameraDistancePercent",qualityDefaultDistance,settingsPath);
     if (!qualityValid(qualityFovDegrees,fovDegrees)) fovDegrees=qualityDefaultFov;
@@ -184,6 +192,8 @@ BOOL qualityText(char *text,size_t capacity)
                 "Icons, weapon buffs and ailments stay visible." :
             selectedRow==ammoRow ? "Firing bows, greatbows and crossbows does not consume arrows or bolts. "
                 "You still need at least 1 equipped." :
+            selectedRow==eldenRow ? "Controller: tap Y to interact, hold Y + RB / LB to two-hand the right / left weapon, "
+                "D-pad left / right switches overlapping prompts." :
             fpsStatus.load()<0 ? "FPS module failed. See .local/fps.log." :
             fpsStatus.load()==0 ? "FPS module is starting..." :
             selectedRow==capRow ? editedCap!=levelCap ? "Not active yet. Press A or Enter to apply." :
@@ -193,13 +203,14 @@ BOOL qualityText(char *text,size_t capacity)
         if (editedCap) snprintf(cap,sizeof(cap),"%d%s",editedCap,qualityDefaultLabel(editedCap,LevelCapDefault));
         char cycle[16]; cycleLabel(cycle,sizeof(cycle));
         unsigned fps=g_target_fps.load();
-        snprintf(text,capacity,"Q Souls\n\n%sFPS < %u%s >\n%sFOV (Y axis) < %u\xB0%s >\n%sCamera Distance < %u%%%s >\n%sDurability Rework < %s >\n%sHide Aura Effects < %s >\n%sArrows & Bolts aren't consumed < %s >\n%sLevel Cap < %s >\n%sNew Game < %s >%s%s",
+        snprintf(text,capacity,"Q Souls\n\n%sFPS < %u%s >\n%sFOV (Y axis) < %u\xB0%s >\n%sCamera Distance < %u%%%s >\n%sDurability Rework < %s >\n%sHide Aura Effects < %s >\n%sArrows & Bolts aren't consumed < %s >\n%sElden Ring Inputs+ < %s >\n%sLevel Cap < %s >\n%sNew Game < %s >%s%s",
             selectedRow==0 ? "> " : "  ",fps,qualityDefaultLabel(fps,qualityDefaultFps),
             selectedRow==1 ? "> " : "  ",fovDegrees,qualityDefaultLabel(fovDegrees,qualityDefaultFov),
             selectedRow==2 ? "> " : "  ",distancePercent,qualityDefaultLabel(distancePercent,qualityDefaultDistance),
             selectedRow==3 ? "> " : "  ",durabilityRework.load() ? "On" : "Off (default)",
             selectedRow==auraRow ? "> " : "  ",hideAuras.load() ? "On (default)" : "Off",
             selectedRow==ammoRow ? "> " : "  ",keepAmmo.load() ? "On (default)" : "Off",
+            selectedRow==eldenRow ? "> " : "  ",eldenRingInputs ? "On" : "Off (default)",
             selectedRow==capRow ? "> " : "  ",cap,
             selectedRow==cycleRow ? "> " : "  ",cycle,
             *status ? "\n\n" : "",status);

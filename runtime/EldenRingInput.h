@@ -7,7 +7,6 @@
 BOOL gameplayLoaded(void);
 
 static BYTE *eldenRingImage;
-static BOOL eldenRingEnabled;
 static volatile uintptr_t openMenus;
 static volatile BOOL promptsOverlap;
 static volatile ULONGLONG openMenusTime;
@@ -32,7 +31,7 @@ static PadMode eldenRingMode(void)
 
 static void remapEldenRing(DWORD user, XINPUT_STATE *state, BOOL captured)
 {
-    if (eldenRingEnabled) remapUser(user, state, captured ? PadRaw : eldenRingMode(), 0);
+    remapUser(user, state, captured ? PadRaw : eldenRingMode(), 0);
 }
 
 // The game's "switch prompt" button check, which runs every frame during play.
@@ -101,7 +100,6 @@ static DWORD initializeEldenRingInput(BYTE *image)
         {0x24f9e5, 0x1a4ef0, promptSwitched}, {0x54a6b2, 0x54a1b0, resolvePrompt},
         {0x6805c4, 0x53d100, switchHint}
     };
-    if (!eldenRingInputs()) return ERROR_SUCCESS;
     eldenRingImage = image;
     DWORD error = ERROR_SUCCESS;
     for (size_t i = 0; !error && i < ARRAYSIZE(calls); ++i) {
@@ -111,8 +109,6 @@ static DWORD initializeEldenRingInput(BYTE *image)
     for (size_t i = 0; !error && i < ARRAYSIZE(calls); ++i) error = nativeApplyCalls(&eldenRingCalls[i]);
     if (error) {
         for (size_t i = 0; i < ARRAYSIZE(calls); ++i) nativeRestoreCalls(&eldenRingCalls[i]);
-        return error;
     }
-    eldenRingEnabled = TRUE;
-    return ERROR_SUCCESS;
+    return error;
 }

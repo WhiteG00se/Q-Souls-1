@@ -5,7 +5,7 @@
 extern "C" void setQualityOverlay(BOOL (*)(char *, size_t)) {}
 extern "C" void setQualityFrame(void (*)(HWND, BOOL)) {}
 extern "C" unsigned qualityButtons(void) { return 0; }
-extern "C" { volatile LONG levelCap; }
+extern "C" { volatile LONG levelCap, eldenRingInputs; }
 static int testPlayerLevel=120, lowerings, refund=5000;
 extern "C" int playerLevel(void) { return testPlayerLevel; }
 extern "C" int lowerLevel(int cap, BOOL apply)
@@ -181,7 +181,7 @@ int wmain(int argc, wchar_t **argv)
     };
     tick(1000,0); CHECK(flag(&word,readyFlag) && !qualityCapture(),"healthy closed panel advertises availability without capture");
     setFlag(&word,requestFlag,true); tick(1010,8);
-    char text[512]; CHECK(qualityText(text,sizeof(text)) && strstr(text,"FPS < 120 >") && qualityCapture() && g_external_menu_active.load(),"bridge opens the reference-style panel");
+    char text[768]; CHECK(qualityText(text,sizeof(text)) && strstr(text,"FPS < 120 >") && qualityCapture() && g_external_menu_active.load(),"bridge opens the reference-style panel");
     CHECK(strstr(text,"FOV (Y axis) < 48\xB0 (default) >") && strstr(text,"Camera Distance < 100% (default) >") &&
         !strstr(text,"120 (default)"),"default suffixes only on the requested default values");
     g_target_fps.store(60);
@@ -236,6 +236,12 @@ int wmain(int argc, wchar_t **argv)
     loadSettings(); CHECK(!keepAmmo,"ammo off reloads");
     tick(2161,0); tick(2162,8); CHECK(keepAmmo,"keep ammo again");
     tick(2161,0); tick(2162,2);
+    CHECK(selectedRow==eldenRow && !eldenRingInputs && qualityText(text,sizeof(text)) && strstr(text,"> Elden Ring Inputs+ < Off (default) >") && strstr(text,"tap Y"),"Elden Ring inputs off by default");
+    tick(2161,0); tick(2162,8);
+    CHECK(eldenRingInputs && GetPrivateProfileIntW(L"Quality",L"Elden Ring Inputs+",0,settingsPath)==1 && qualityText(text,sizeof(text)) && strstr(text,"Elden Ring Inputs+ < On >"),"persist Elden Ring inputs");
+    eldenRingInputs=0; loadSettings(); CHECK(eldenRingInputs,"Elden Ring inputs reload");
+    tick(2161,0); tick(2162,4); CHECK(!eldenRingInputs,"Elden Ring inputs off again");
+    tick(2161,0); tick(2162,2);
     CHECK(selectedRow==capRow && levelCap==100 && qualityText(text,sizeof(text)) && strstr(text,"> Level Cap < 100 (default) >"),"cap defaults to 100");
     auto tap=[&](unsigned button) { tick(2161,0); tick(2162,button); return qualityText(text,sizeof(text)); };
     auto savedCap=[&]() { return (int)GetPrivateProfileIntW(L"Quality",L"Level Cap",-1,settingsPath); };
@@ -268,7 +274,8 @@ int wmain(int argc, wchar_t **argv)
     clearCount=7; press(8); CHECK(clearCount==7,"native NG+7 is kept"); press(4); CHECK(clearCount==6,"left lowers cycle");
     session[0xb88]=1; press(4);
     CHECK(clearCount==6 && qualityText(text,sizeof(text)) && strstr(text,"New Game < NG+6 >"),"another player's world shows the host's cycle read-only");
-    press(1); press(1); press(1); press(1); press(1); press(1); CHECK(selectedRow==1,"return to FOV");
+    for (unsigned i=1;i<cycleRow;++i) press(1);
+    CHECK(selectedRow==1,"return to FOV");
     fpsStatus.store(-1); tick(2163,0); tick(2164,8);
     CHECK(fovDegrees==56,"camera controls remain independent of FPS module failure"); fpsStatus.store(1);
     tick(2165,0); tick(2170,16);

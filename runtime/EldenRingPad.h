@@ -92,17 +92,13 @@ static inline void remapPad(PadRemap *pad, XINPUT_STATE *state, PadMode mode, UL
     state->dwPacketNumber += pad->changes;
 }
 
-static inline BOOL eldenRingInputs(void)
-{
-    wchar_t value[4] = {0};
-    return GetEnvironmentVariableW(L"QSOULS_ELDEN_RING_INPUTS", value, 4) == 1 && value[0] == L'1';
-}
+volatile LONG eldenRingInputs; // Set in the Q Souls menu.
 
 static PadRemap remappedPads[XUSER_MAX_COUNT];
 static volatile ULONGLONG padSeen;
 
 // Prompts change only while the game reads a controller that this file remaps.
-static inline BOOL padConnected(void) { return padSeen && GetTickCount64() - padSeen < 1000; }
+static inline BOOL padConnected(void) { return eldenRingInputs && padSeen && GetTickCount64() - padSeen < 1000; }
 
 static BOOL switchBack; // the latest switch goes to the previous prompt
 
@@ -131,6 +127,10 @@ static inline void forgetUser(DWORD user)
 static inline void remapUser(DWORD user, XINPUT_STATE *state, PadMode mode, unsigned pairTime)
 {
     if (user >= XUSER_MAX_COUNT) return;
+    if (!eldenRingInputs) {
+        forgetUser(user);
+        return;
+    }
     padSeen = GetTickCount64();
     remapPad(&remappedPads[user], state, mode, padSeen, pairTime);
 }
