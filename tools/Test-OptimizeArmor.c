@@ -7,8 +7,8 @@
 #include "../runtime/RuntimeStartup.h"
 static void logMessage(const char *m) { (void)m; }
 BOOL replaceImport(void **slot, void *replacement) { *slot = replacement; return TRUE; }
-volatile LONG armorTargetPercent = 70;
-volatile LONG armorStatTenths[10] = {2, 2, 2, 4, 5, 4, 25, 1, 1, 1};
+volatile LONG armorTargetPercent = 50;
+volatile LONG armorStatTenths[10] = {10, 10, 10, 10, 15, 10, 60, 2, 2, 3};
 #include "../runtime/OptimizeArmor.h"
 #define CHECK(x, m) do { if (!(x)) { fprintf(stderr, "FAIL: %s (line %d)\n", m, __LINE__); return 1; } } while (0)
 
@@ -96,7 +96,7 @@ int wmain(int argc, wchar_t **argv)
     BYTE dataRoot[0x20] = {0}, owner[0x600] = {0};
     BYTE *dataRootPtr = dataRoot;
     *(BYTE **)(dataRoot + 0x10) = owner;
-    *(float *)(owner + 0x594) = 50.0f; // maxLoad = 50 -> 70% = 35, currentWeight = 10 -> budget = 25.
+    *(float *)(owner + 0x594) = 70.0f; // maxLoad = 70 -> 50% = 35, currentWeight = 10 -> budget = 25.
     SellEntry entries[7] = {0};
     // Winning stats for excluded helms so removing the exclusion would make them win.
     fillProtRow(mockRows[5], 0, 1.0f, 500, 100, 100, 200);

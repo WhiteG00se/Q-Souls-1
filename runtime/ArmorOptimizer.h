@@ -10,7 +10,7 @@ extern "C" {
 #endif
 
 enum {
-    ArmorTargetDefault = 70,
+    ArmorTargetDefault = 50,
     ArmorTargetMin = 1,
     ArmorTargetMax = 100,
     ArmorTenthsMax = 999,
@@ -19,7 +19,7 @@ enum {
 
 // Defaults for Dark Souls Remastered (Base = Physical Defense at 1.0x):
 // Strike, Slash, Thrust, Magic, Fire, Lightning, Poise, Bleed, Poison, Curse (in tenths).
-#define ARMOR_DEFAULT_TENTHS {2, 2, 2, 4, 5, 4, 25, 1, 1, 1}
+#define ARMOR_DEFAULT_TENTHS {10, 10, 10, 10, 15, 10, 60, 2, 2, 3}
 static const int armorDefaultTenths[ArmorStatCount] = ARMOR_DEFAULT_TENTHS;
 
 extern volatile LONG armorTargetPercent;

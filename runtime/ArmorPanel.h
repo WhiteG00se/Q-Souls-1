@@ -60,6 +60,16 @@ bool moveArmorSetting(const wchar_t *path, unsigned row, int delta)
     return true;
 }
 
+bool resetArmorSettings(const wchar_t *path)
+{
+    if (!writableFilePath(path)) return false;
+    if (!WritePrivateProfileStringW(L"OptimizeArmor", nullptr, nullptr, path)) return false;
+    InterlockedExchange(&armorTargetPercent, ArmorTargetDefault);
+    for (int i = 0; i < ArmorStatCount; ++i)
+        InterlockedExchange(&armorStatTenths[i], armorDefaultTenths[i]);
+    return true;
+}
+
 void formatArmorPanel(char *text, size_t capacity, unsigned row, bool failed)
 {
     int target = InterlockedCompareExchange(&armorTargetPercent, 0, 0);
@@ -73,7 +83,7 @@ void formatArmorPanel(char *text, size_t capacity, unsigned row, bool failed)
     }
     if (written > 0 && (size_t)written < capacity) {
         const char *status = failed ? "Could not save. Setting unchanged." :
-            "D-pad: 1% / 0.1x. LB/RB or PgDn/PgUp: 10% / 1.0x. Press SELECT on Equipment screen to equip empty armor slots.";
+            "D-pad: 1% / 0.1x. LB/RB or PgDn/PgUp: 10% / 1.0x. Y / R: Reset defaults. SELECT on Equipment screen.";
         snprintf(text + written, capacity - (size_t)written, "\n\n%s", status);
     }
 }

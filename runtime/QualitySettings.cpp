@@ -245,6 +245,7 @@ void tickPanel(ULONGLONG now,volatile LONG *word,uintptr_t character,bool alive,
             if ((pressed&12)==8) saveFailed=!moveArmorSetting(settingsPath,selectedRow,1);
             if ((pressed&96)==32) saveFailed=!moveArmorSetting(settingsPath,selectedRow,-10);
             if ((pressed&96)==64) saveFailed=!moveArmorSetting(settingsPath,selectedRow,10);
+            if (pressed&256) saveFailed=!resetArmorSettings(settingsPath);
             if (pressed&16) { setFlag(word,doneFlag,true); endPanel(now); }
         } else if (askingLower) {
             if (pressed&3) lowerSelected=(pressed&3)==2;

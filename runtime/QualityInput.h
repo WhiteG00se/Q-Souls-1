@@ -111,6 +111,7 @@ unsigned qualityButtons(void)
     if (qualityRealKey(VK_NEXT) & 0x8000) buttons |= 32;
     if (qualityRealKey(VK_PRIOR) & 0x8000) buttons |= 64;
     if ((qualityRealKey(VK_RETURN) | qualityRealKey('E')) & 0x8000) buttons |= 128;
+    if (qualityRealKey('R') & 0x8000) buttons |= 256;
     for (DWORD user = 0; user < 4; ++user) {
         XINPUT_STATE state;
         if (qualityRealXInput(user, &state)) continue;
@@ -123,6 +124,7 @@ unsigned qualityButtons(void)
         if (b & XINPUT_GAMEPAD_LEFT_SHOULDER) buttons |= 32;
         if (b & XINPUT_GAMEPAD_RIGHT_SHOULDER) buttons |= 64;
         if (b & XINPUT_GAMEPAD_A) buttons |= 128;
+        if (b & XINPUT_GAMEPAD_Y) buttons |= 256;
     }
     return buttons;
 }
