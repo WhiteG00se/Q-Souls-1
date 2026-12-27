@@ -13,6 +13,39 @@ extern "C" int lowerLevel(int cap, BOOL apply)
     if (apply && refund>=0) { testPlayerLevel=cap; ++lowerings; }
     return refund;
 }
+static const BossSoulRecipe mockRecipes[] = {
+    {701, 16000, "Soul of Sif", 3, {
+        {BossSoulWeapon, 307000, "Greatsword of Artorias (True)"},
+        {BossSoulWeapon, 311000, "Greatsword of Artorias (Cursed)"},
+        {BossSoulWeapon, 1507000, "Greatshield of Artorias"}}},
+    {709, 12000, "Guardian Soul", 0, {{0, 0, nullptr}}},
+    {711, 18000, "Soul of Manus", 2, {
+        {BossSoulWeapon, 9017000, "Manus Catalyst"},
+        {BossSoulGoods, 3740, "Pursuers"}}}
+};
+static int mockSoulCounts[3] = {0, 0, 0};
+static int mockBurnCalls = 0, mockLastBurned = -1;
+static BOOL mockBurnFail = FALSE;
+extern "C" const BossSoulRecipe *bossSoulRecipe(int index)
+{
+    return index >= 0 && index < 3 ? &mockRecipes[index] : nullptr;
+}
+extern "C" int listHeldBossSouls(int *indices, int *counts, int capacity)
+{
+    int n = 0;
+    for (int i = 0; i < 3 && n < capacity; ++i) {
+        if (mockSoulCounts[i] <= 0) continue;
+        indices[n] = i; counts[n] = mockSoulCounts[i]; ++n;
+    }
+    return n;
+}
+extern "C" BOOL burnBossSoul(int index)
+{
+    ++mockBurnCalls; mockLastBurned = index;
+    if (mockBurnFail || index < 0 || index >= 3 || mockSoulCounts[index] <= 0) return FALSE;
+    --mockSoulCounts[index];
+    return TRUE;
+}
 extern "C" BOOL qualityInputHealthy(void) { return TRUE; }
 extern "C" DWORD initializeQualityInput(void) { return ERROR_SUCCESS; }
 #define CHECK(x, message) do { if (!(x)) { fprintf(stderr,"FAIL: %s (%d)\n",message,__LINE__); return 1; } } while(0)
@@ -362,6 +395,42 @@ int wmain(int argc, wchar_t **argv)
     CHECK(armorTargetPercent==50 && armorStatTenths[0]==10,"reset armor defaults persist across reload");
     tick(3550,0,true,true,true,99); tick(3560,16,true,true,true,99);
     CHECK(!editing && !armorMode && flag(&word,doneFlag),"Back closes armor panel");
+    setFlag(&word,armorRequestFlag,false); setFlag(&word,doneFlag,false); tick(3750,0,true,true,true,99);
+    // Burn Boss Souls panel flow: empty inventory, cycling with D-pad left/right, burning with A, closing with B.
+    char burnText[1024];
+    setFlag(&word,burnRequestFlag,true); tick(3800,0,true,true,true,99);
+    CHECK(burning && qualityCapture() && qualityText(burnText,sizeof(burnText)) && strstr(burnText,"No boss souls in inventory."),"empty Burn Boss Souls panel");
+    tick(3810,128,true,true,true,99); CHECK(!mockBurnCalls,"A does nothing when no boss souls are held");
+    tick(3820,16,true,true,true,99); CHECK(!burning && flag(&word,doneFlag),"B exits empty Burn Boss Souls panel");
+    setFlag(&word,burnRequestFlag,false); setFlag(&word,doneFlag,false); tick(4000,0,true,true,true,99);
+    mockSoulCounts[0]=2; mockSoulCounts[1]=1; mockSoulCounts[2]=1;
+    setFlag(&word,burnRequestFlag,true); tick(4010,0,true,true,true,99);
+    CHECK(burning && qualityText(burnText,sizeof(burnText)) && strstr(burnText,"< Soul of Sif x2 (1/3) >") && strstr(burnText,"Souls: +16000") && strstr(burnText,"Greatshield of Artorias"),"first held boss soul shown with souls and items");
+    tick(4020,8,true,true,true,99);
+    CHECK(qualityText(burnText,sizeof(burnText)) && strstr(burnText,"< Guardian Soul (2/3) >") && strstr(burnText,"Items: None"),"right switches to next boss soul");
+    tick(4030,0,true,true,true,99); tick(4040,8,true,true,true,99);
+    CHECK(qualityText(burnText,sizeof(burnText)) && strstr(burnText,"< Soul of Manus (3/3) >") && strstr(burnText,"Pursuers"),"right switches to Manus");
+    tick(4050,0,true,true,true,99); tick(4060,8,true,true,true,99);
+    CHECK(qualityText(burnText,sizeof(burnText)) && strstr(burnText,"< Soul of Sif x2 (1/3) >"),"right wraps to first");
+    tick(4070,0,true,true,true,99); tick(4080,4,true,true,true,99);
+    CHECK(qualityText(burnText,sizeof(burnText)) && strstr(burnText,"< Soul of Manus (3/3) >"),"left wraps to last");
+    tick(4090,0,true,true,true,99); tick(4100,128,true,true,true,99);
+    CHECK(mockLastBurned==2 && mockSoulCounts[2]==0 && qualityText(burnText,sizeof(burnText)) && strstr(burnText,"Burned Soul of Manus (+18000 souls).") && strstr(burnText,"< Guardian Soul (2/2) >"),"A burns selected soul and clamps index");
+    tick(4110,0,true,true,true,99); tick(4120,4,true,true,true,99);
+    CHECK(qualityText(burnText,sizeof(burnText)) && strstr(burnText,"< Soul of Sif x2 (1/2) >") && !strstr(burnText,"Burned"),"switching clears status");
+    tick(4130,0,true,true,true,99); tick(4140,128,true,true,true,99);
+    CHECK(mockLastBurned==0 && mockSoulCounts[0]==1 && qualityText(burnText,sizeof(burnText)) && strstr(burnText,"< Soul of Sif (1/2) >"),"burning one copy of a stack stays on the same soul");
+    tick(4150,0,true,true,true,99); tick(4160,128,true,true,true,99);
+    tick(4170,0,true,true,true,99); tick(4180,128,true,true,true,99);
+    CHECK(!heldSoulCount && qualityText(burnText,sizeof(burnText)) && strstr(burnText,"No boss souls in inventory.") && strstr(burnText,"Burned Guardian Soul (+12000 souls)."),"burning last soul shows empty state with status");
+    tick(4190,0,true,true,true,99); tick(4200,16,true,true,true,99);
+    CHECK(!burning && flag(&word,doneFlag),"B closes Burn Boss Souls panel");
+    // Simultaneous Cancel + Confirm closes without burning.
+    setFlag(&word,burnRequestFlag,false); setFlag(&word,doneFlag,false); tick(4400,0,true,true,true,99);
+    mockSoulCounts[0]=1; int burnsBefore=mockBurnCalls;
+    setFlag(&word,burnRequestFlag,true); tick(4410,0,true,true,true,99);
+    tick(4420,16|128,true,true,true,99);
+    CHECK(!burning && flag(&word,doneFlag) && mockBurnCalls==burnsBefore && mockSoulCounts[0]==1,"simultaneous B+A closes without burning");
     DeleteFileW(saved); VirtualFree(fixture,0,MEM_RELEASE); UnmapViewOfFile(image); CloseHandle(mapping); CloseHandle(file);
     puts("PASS: camera target signatures, executable scaling stubs, defaults/bounds, row selection, persistence/failure handling, New Game cycle; Equipment default on Start opening/reopening, reference panel bridge, FPS limits/persistence, Back/death/loading/render failure cleanup, input release, signatures and live clock.");
     return 0;

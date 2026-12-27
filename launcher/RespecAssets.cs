@@ -312,6 +312,7 @@ public static partial class RespecAssets
     }
     public static string Title(string language, string catalog = null) { return Localized(language, 1, catalog); }
     public static string FreePointsTitle(string language, string catalog = null) { return Localized(language, 2, catalog); }
+    public static string BurnBossSoulsTitle(string language, string catalog = null) { return Localized(language, 9, catalog); }
     static string Localized(string language, int key, string catalog)
     {
         string source = catalog ?? Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "assets", "text", "RespecLocales.inc");
@@ -320,7 +321,7 @@ public static partial class RespecAssets
         foreach (string line in File.ReadAllLines(source, Encoding.UTF8)) {
             if (!line.StartsWith("RESPEC_LOCALE(", StringComparison.Ordinal)) continue;
             var strings = Regex.Matches(line, "\"([^\"]*)\"");
-            if (strings.Count == 9 && strings[0].Groups[1].Value.Equals(language, StringComparison.OrdinalIgnoreCase)) return strings[key].Groups[1].Value;
+            if (strings.Count == 10 && strings[0].Groups[1].Value.Equals(language, StringComparison.OrdinalIgnoreCase)) return strings[key].Groups[1].Value;
         }
         throw new InvalidDataException("Unsupported game language: " + language);
     }

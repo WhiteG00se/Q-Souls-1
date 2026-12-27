@@ -9,6 +9,7 @@
 #include "QualityCamera.h"
 #include "NativeCalls.h"
 #include "LevelCap.h"
+#include "BurnBossSouls.h"
 #include "../third_party/ds1-fps-unlock/src/dsr/state.h"
 #include "../third_party/ds1-fps-unlock/src/dsr/profile.h"
 #include "../third_party/ds1-fps-unlock/src/dsr/patches.h"
@@ -18,7 +19,7 @@
 namespace {
 constexpr int highestLevel=713;
 constexpr unsigned auraRow=4, ammoRow=5, eldenRow=6, capRow=7, cycleRow=8;
-constexpr int requestFlag=70000980, doneFlag=70000981, armorRequestFlag=70000982, readyFlag=70000983;
+constexpr int requestFlag=70000980, doneFlag=70000981, armorRequestFlag=70000982, readyFlag=70000983, burnRequestFlag=70000984;
 NativeCalls openingHook;
 QualityCamera camera;
 unsigned selectedRow=0, fovDegrees=qualityDefaultFov, distancePercent=qualityDefaultDistance;
@@ -27,10 +28,12 @@ void (*setRegister)(int, int);
 std::atomic<int> fpsStatus{0};
 std::atomic<bool> capturing{false};
 SRWLOCK panelLock=SRWLOCK_INIT;
-bool editing=false, armorMode=false, saveFailed=false, renderOK=false;
+bool editing=false, armorMode=false, burning=false, saveFailed=false, renderOK=false;
 int editedCap=LevelCapDefault; // Only takes effect once confirmed.
 bool askingLower=false, lowerSelected=false; // The panel asks before lowering the player's level.
 int refundedSouls=0;
+int heldSouls[16], heldCounts[16], heldSoulCount=0, burnIndex=0;
+char burnStatus[128]={};
 HWND panelWindow;
 ULONGLONG lastFrame=0, captureUntil=0;
 uintptr_t lastFlags=0, lastCharacter=0;
@@ -173,11 +176,57 @@ void loadSettings()
     qualityCameraDistance(&camera,distancePercent); qualityCameraFov(&camera,fovDegrees);
     loadArmorSettings(settingsPath);
 }
+void refreshHeldBossSouls(int preferredRecipe = -1)
+{
+    heldSoulCount = listHeldBossSouls(heldSouls, heldCounts, 16);
+    if (!heldSoulCount) { burnIndex = 0; return; }
+    if (preferredRecipe >= 0) {
+        for (int i = 0; i < heldSoulCount; ++i) {
+            if (heldSouls[i] == preferredRecipe) { burnIndex = i; return; }
+        }
+    }
+    if (burnIndex >= heldSoulCount) burnIndex = heldSoulCount - 1;
+}
+void formatBurnText(char *text, size_t capacity)
+{
+    if (!heldSoulCount) {
+        snprintf(text, capacity, "Burn Boss Souls\n\nNo boss souls in inventory.%s%s\n\nB / Esc: Back",
+            *burnStatus ? "\n\n" : "", burnStatus);
+        return;
+    }
+    const BossSoulRecipe *recipe = bossSoulRecipe(heldSouls[burnIndex]);
+    if (!recipe) { snprintf(text, capacity, "Burn Boss Souls\n\nNo boss souls in inventory."); return; }
+    char countText[16] = {};
+    if (heldCounts[burnIndex] > 1) snprintf(countText, sizeof(countText), " x%d", heldCounts[burnIndex]);
+    int n = snprintf(text, capacity, "Burn Boss Souls\n\n> < %s%s (%d/%d) >\n\nSouls: +%d\n\nItems:",
+        recipe->name, countText, burnIndex + 1, heldSoulCount, recipe->souls);
+    if (n < 0 || (size_t)n >= capacity) return;
+    size_t pos = (size_t)n;
+    if (!recipe->rewardCount) {
+        n = snprintf(text + pos, capacity - pos, " None");
+        if (n > 0 && pos + (size_t)n < capacity) pos += (size_t)n;
+    } else {
+        for (int i = 0; i < recipe->rewardCount; ++i) {
+            n = snprintf(text + pos, capacity - pos, "\n- %s", recipe->rewards[i].name);
+            if (n < 0 || pos + (size_t)n >= capacity) break;
+            pos += (size_t)n;
+        }
+    }
+    if (*burnStatus && pos < capacity) {
+        n = snprintf(text + pos, capacity - pos, "\n\n%s", burnStatus);
+        if (n > 0 && pos + (size_t)n < capacity) pos += (size_t)n;
+    }
+    if (pos < capacity) {
+        snprintf(text + pos, capacity - pos, "\n\nLeft / Right: Switch   A / Enter: Burn   B / Esc: Back");
+    }
+}
 BOOL qualityText(char *text,size_t capacity)
 {
     AcquireSRWLockShared(&panelLock);
-    bool show=editing;
-    if (show && armorMode) {
+    bool show=editing || burning;
+    if (burning) {
+        formatBurnText(text, capacity);
+    } else if (show && armorMode) {
         formatArmorPanel(text,capacity,selectedRow,saveFailed);
     } else if (show && askingLower) {
         snprintf(text,capacity,"Level Cap\n\n%sNo\n%sYes\n\n"
@@ -224,33 +273,51 @@ void presented(HWND window,BOOL success)
     panelWindow=window; lastFrame=GetTickCount64(); renderOK=success;
     ReleaseSRWLockExclusive(&panelLock);
 }
-void endPanel(ULONGLONG now) { editing=armorMode=askingLower=saveFailed=false; captureUntil=now+150; }
+void endPanel(ULONGLONG now) { editing=armorMode=burning=askingLower=saveFailed=false; burnStatus[0]=0; captureUntil=now+150; }
 // This runs on the game's window thread; rendering reads a locked snapshot only.
 void tickPanel(ULONGLONG now,volatile LONG *word,uintptr_t character,bool alive,bool rendering,bool focused,unsigned buttons)
 {
     static unsigned previousButtons=0;
     static ULONGLONG repeatAt=0;
     if (word && ((uintptr_t)word!=lastFlags || character!=lastCharacter)) {
-        setFlag(word,requestFlag,false); setFlag(word,armorRequestFlag,false); setFlag(word,doneFlag,false);
+        setFlag(word,requestFlag,false); setFlag(word,armorRequestFlag,false); setFlag(word,burnRequestFlag,false); setFlag(word,doneFlag,false);
         lastFlags=(uintptr_t)word; lastCharacter=character;
-        if (editing) endPanel(now);
+        if (editing || burning) endPanel(now);
     }
     if (word) setFlag(word,readyFlag,alive && rendering);
     bool qualityReq=word && flag(word,requestFlag);
     bool armorReq=word && flag(word,armorRequestFlag);
-    bool request=armorMode ? armorReq : (qualityReq || armorReq);
-    if (editing && (!request || !alive || !word || (!rendering && focused))) {
-        endPanel(now); if (request) setFlag(word,doneFlag,true);
+    bool burnReq=word && flag(word,burnRequestFlag);
+    bool editReq=armorMode ? armorReq : qualityReq;
+    if (editing && (!editReq || !alive || !word || (!rendering && focused))) {
+        endPanel(now); if (editReq) setFlag(word,doneFlag,true);
     }
-    if (!editing && (qualityReq || armorReq) && !flag(word,doneFlag) && alive && rendering) {
-        editing=true; armorMode=armorReq && !qualityReq; selectRow(0); previousButtons=buttons; repeatAt=now+350;
+    if (burning && (!burnReq || !alive || !word || (!rendering && focused))) {
+        endPanel(now); if (burnReq) setFlag(word,doneFlag,true);
     }
-    if (editing && focused) {
+    if (!editing && !burning && (qualityReq || armorReq || burnReq) && !flag(word,doneFlag) && alive && rendering) {
+        if (burnReq && !qualityReq && !armorReq) { burning=true; burnIndex=0; burnStatus[0]=0; refreshHeldBossSouls(); }
+        else { editing=true; armorMode=armorReq && !qualityReq; selectRow(0); }
+        previousButtons=buttons; repeatAt=now+350;
+    }
+    if ((editing || burning) && focused) {
         unsigned pressed=buttons&~previousButtons;
         unsigned repeatMask=armorMode ? (15u|96u) : 15u;
         if ((buttons&repeatMask) && now>=repeatAt) { pressed|=buttons&repeatMask; repeatAt=now+100; }
         if (buttons!=previousButtons) repeatAt=now+350;
-        if (armorMode) {
+        if (burning) {
+            if ((pressed&12)==4 && heldSoulCount>1) { burnIndex=(burnIndex+heldSoulCount-1)%heldSoulCount; burnStatus[0]=0; }
+            if ((pressed&12)==8 && heldSoulCount>1) { burnIndex=(burnIndex+1)%heldSoulCount; burnStatus[0]=0; }
+            if (pressed&16) { setFlag(word,doneFlag,true); endPanel(now); }
+            else if ((pressed&128) && heldSoulCount>0) {
+                int recipeIdx=heldSouls[burnIndex];
+                const BossSoulRecipe *recipe=bossSoulRecipe(recipeIdx);
+                if (recipe && burnBossSoul(recipeIdx)) {
+                    snprintf(burnStatus,sizeof(burnStatus),"Burned %s (+%d souls).",recipe->name,recipe->souls);
+                    refreshHeldBossSouls(recipeIdx);
+                } else snprintf(burnStatus,sizeof(burnStatus),"Could not burn boss soul.");
+            }
+        } else if (armorMode) {
             if ((pressed&3)==1 && selectedRow) selectRow(selectedRow-1);
             if ((pressed&3)==2 && selectedRow+1<armorRowCount) selectRow(selectedRow+1);
             if ((pressed&12)==4) saveFailed=!moveArmorSetting(settingsPath,selectedRow,-1);
@@ -277,7 +344,7 @@ void tickPanel(ULONGLONG now,volatile LONG *word,uintptr_t character,bool alive,
         }
         previousButtons=buttons;
     }
-    capturing.store(editing || now<captureUntil);
+    capturing.store(editing || burning || now<captureUntil);
     g_external_menu_active.store(capturing.load());
 }
 bool supportedImage(BYTE *image)

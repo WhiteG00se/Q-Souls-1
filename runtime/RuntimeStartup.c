@@ -148,6 +148,8 @@ BOOL replaceImport(void **slot, void *replacement)
 #include "RiposteSpells.h"
 #include "SellDuplicates.h"
 #include "OptimizeArmor.h"
+#define BURN_BOSS_SOULS_RUNTIME
+#include "BurnBossSouls.h"
 #include "QualityInput.h"
 
 // Explicit initialization lets the launcher report a failure before starting the game.
@@ -199,6 +201,11 @@ __declspec(dllexport) DWORD WINAPI InitializeQSouls(void *unused)
     if (armorError) {
         logMessage("Optimize armor initialization failed.");
         return armorError;
+    }
+    DWORD burnError = initializeBurnBossSouls();
+    if (burnError) {
+        logMessage("Burn boss souls initialization failed.");
+        return burnError;
     }
     DWORD musicError = installTitleMusicHooks();
     if (musicError) return musicError;

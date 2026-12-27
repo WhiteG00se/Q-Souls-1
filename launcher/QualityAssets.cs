@@ -3,9 +3,9 @@ using System.Collections.Generic;
 
 public static partial class RespecAssets
 {
-    public const int QSoulsTextId = 15000993, ArmorTextId = 15000999;
-    public const int QualityRequest=70000980, QualityDone=70000981, ArmorRequest=70000982, QualityReady=70000983;
-    public const int QSoulsMenuIndex = 14, ArmorMenuIndex = 18;
+    public const int QSoulsTextId = 15000993, ArmorTextId = 15000999, BurnBossSoulsTextId = 15001000;
+    public const int QualityRequest=70000980, QualityDone=70000981, ArmorRequest=70000982, QualityReady=70000983, BurnRequest=70000984;
+    public const int QSoulsMenuIndex = 14, ArmorMenuIndex = 18, BurnBossSoulsMenuIndex = 19;
     static Condition CopyQualityCondition(Condition source)
     {
         var result = new Condition(source.Target, (byte[])source.Eval.Clone());
@@ -56,6 +56,7 @@ public static partial class RespecAssets
                 menu.Enter.Add(new Command(11,QualityDone,0));
                 AddQualityPanel(states, menu, ref id, QSoulsMenuIndex, QSoulsTextId, QualityRequest);
                 AddQualityPanel(states, menu, ref id, ArmorMenuIndex, ArmorTextId, ArmorRequest);
+                AddQualityPanel(states, menu, ref id, BurnBossSoulsMenuIndex, BurnBossSoulsTextId, BurnRequest);
                 OrderBonfireRows(menu);
             }
         }
@@ -64,7 +65,7 @@ public static partial class RespecAssets
     static void OrderBonfireRows(State menu)
     {
         int previous=FindBonfireRow(menu,TextId);
-        foreach (int text in new[] { AttuneMagicText, UpgradeEquipmentTextId, SellDuplicatesTextId, SellTextId, QSoulsTextId, ArmorTextId }) {
+        foreach (int text in new[] { AttuneMagicText, UpgradeEquipmentTextId, SellDuplicatesTextId, SellTextId, BurnBossSoulsTextId, QSoulsTextId, ArmorTextId }) {
             int from=FindBonfireRow(menu,text);
             Need(previous>=0 && from>previous,"Unexpected bonfire row order.");
             var row=menu.Enter[from]; menu.Enter.RemoveAt(from); menu.Enter.Insert(++previous,row);
@@ -85,7 +86,7 @@ public static partial class RespecAssets
     {
         for(int i=0;i<=bytes.Length-4;++i) {
             int n=BitConverter.ToInt32(bytes,i);
-            Need(n<QualityRequest || n>QualityReady,"Q Souls bridge flags collide with installed scripts.");
+            Need(n<QualityRequest || n>BurnRequest,"Q Souls bridge flags collide with installed scripts.");
         }
     }
     public static string ArmorTitle(string language, string catalog = null) { return Localized(language, 8, catalog); }
@@ -93,6 +94,7 @@ public static partial class RespecAssets
     {
         bytes = PatchFmg(bytes, "Q Souls", QSoulsTextId);
         bytes = PatchFmg(bytes, ArmorTitle(language, catalog), ArmorTextId);
+        bytes = PatchFmg(bytes, BurnBossSoulsTitle(language, catalog), BurnBossSoulsTextId);
         return bytes;
     }
 }

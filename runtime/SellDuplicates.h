@@ -65,6 +65,16 @@ static BOOL sellSurplus(BYTE *equip, int index)
     return better >= keep;
 }
 
+static void sellAddSouls(BYTE *owner, int64_t earned)
+{
+    // Same limit and fields as a native sale: held souls and total souls.
+    int held, total;
+    memcpy(&held, owner + 0x94, 4); memcpy(&total, owner + 0x98, 4);
+    held = (int)min(held + earned, 999999999);
+    int64_t sum = min(total + earned, 999999999);
+    memcpy(owner + 0x94, &held, 4); memcpy(owner + 0x98, &sum, 8);
+}
+
 // Returns the souls for all surplus copies, and sells them when asked to.
 static int64_t sellDuplicates(BOOL sellThem)
 {
@@ -80,12 +90,7 @@ static int64_t sellDuplicates(BOOL sellThem)
         earned += (int64_t)price * count;
     }
     if (!sellThem) return min(earned, 999999999);
-    // Same limit and fields as a native sale: held souls and total souls.
-    int held, total;
-    memcpy(&held, owner + 0x94, 4); memcpy(&total, owner + 0x98, 4);
-    held = (int)min(held + earned, 999999999);
-    int64_t sum = min(total + earned, 999999999);
-    memcpy(owner + 0x94, &held, 4); memcpy(owner + 0x98, &sum, 8);
+    sellAddSouls(owner, earned);
     return earned;
 }
 

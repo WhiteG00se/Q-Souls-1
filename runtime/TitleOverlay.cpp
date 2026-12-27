@@ -302,9 +302,14 @@ struct Renderer {
                     RECT labelBox=rect, valueBox=rect;
                     labelBox.right=(LONG)width*3/5; valueBox.left=(LONG)width*3/5;
                     labelBox.bottom=valueBox.bottom=rect.top+rowBoxHeight;
-                    drawn=DrawTextA(dc,body,labelLength,&labelBox,DT_LEFT|DT_VCENTER|DT_SINGLELINE|DT_NOPREFIX)!=0 && drawn;
                     int valueLength=rowEnd ? (int)(rowEnd-value) : (int)strlen(value);
-                    if (valueLength) drawn=DrawTextA(dc,value,valueLength,&valueBox,DT_RIGHT|DT_VCENTER|DT_SINGLELINE|DT_NOPREFIX)!=0 && drawn;
+                    if (labelLength==0 && valueLength) {
+                        RECT fullBox={rect.left,rect.top,rect.right,rect.top+rowBoxHeight};
+                        drawn=DrawTextA(dc,value,valueLength,&fullBox,DT_CENTER|DT_VCENTER|DT_SINGLELINE|DT_NOPREFIX)!=0 && drawn;
+                    } else {
+                        drawn=DrawTextA(dc,body,labelLength,&labelBox,DT_LEFT|DT_VCENTER|DT_SINGLELINE|DT_NOPREFIX)!=0 && drawn;
+                        if (valueLength) drawn=DrawTextA(dc,value,valueLength,&valueBox,DT_RIGHT|DT_VCENTER|DT_SINGLELINE|DT_NOPREFIX)!=0 && drawn;
+                    }
                     rect.top+=rowStep;
                     if (!rowEnd) break;
                     body=rowEnd+1;
