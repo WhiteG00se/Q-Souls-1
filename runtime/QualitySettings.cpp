@@ -53,6 +53,7 @@ uintptr_t pointer(uintptr_t address)
 #include "Durability.h"
 #include "AuraEffects.h"
 #include "Ammo.h"
+#include "Ascension.h"
 volatile LONG *flagWord()
 {
     uintptr_t address=pointer(pointer(flagsGlobal));
@@ -365,6 +366,7 @@ extern "C" DWORD initializeQualitySettings(const wchar_t *root,void (*log)(const
     error=installDurability((BYTE *)GetModuleHandleW(nullptr));
     if (!error) error=installAuraEffects((BYTE *)GetModuleHandleW(nullptr));
     if (!error) error=installAmmo((BYTE *)GetModuleHandleW(nullptr));
+    if (!error) error=installAscension((BYTE *)GetModuleHandleW(nullptr));
     if (error) { qualityCameraRestore(&camera); nativeRestoreCalls(&openingHook); return error; }
     setQualityOverlay(qualityText); setQualityFrame(presented);
     HANDLE thread=CreateThread(nullptr,0,startFps,nullptr,0,nullptr);

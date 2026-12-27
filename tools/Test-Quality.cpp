@@ -75,6 +75,47 @@ int wmain(int argc, wchar_t **argv)
     keepAmmo=false;
     CHECK(consumeAmmo(nullptr,0,-3,0,0,0)==19 && ammoChanges==1 && ammoDelta==-3,"arrows and bolts consumed when turned off");
     keepAmmo=true;
+    fixture[0x6dc690]^=1;
+    CHECK(installAscension(fixture)==ERROR_REVISION_MISMATCH,"changed ascension material check rejected");
+    fixture[0x6dc690]^=1;
+    BYTE ascSoulOrig[5], ascMtrlOrig[5];
+    memcpy(ascSoulOrig,fixture+0x6dc60a,5);
+    memcpy(ascMtrlOrig,fixture+0x6dc67a,5);
+    CHECK(!installAscension(fixture) && memcmp(ascSoulOrig,fixture+0x6dc60a,5) && memcmp(ascMtrlOrig,fixture+0x6dc67a,5),"validate and install ascension calls on fixture");
+    static int vanillaSoulCalls, vanillaMtrlCalls, mockMtrlSetId;
+    static BYTE mockWeaponRow[0x60];
+    lookupWeaponParam=[](void *out,int id) {
+        auto *r=(WeaponParamLookupResult *)out;
+        r->id=id;
+        memcpy(mockWeaponRow+0x58,&mockMtrlSetId,4);
+        r->row=mockWeaponRow;
+    };
+    ascensionSoulCalls.target=(BYTE *)+[](void *,const DWORD *)->int { ++vanillaSoulCalls; return 200; };
+    ascensionMaterialCalls.target=(BYTE *)+[](void *,int) { ++vanillaMtrlCalls; };
+    for (int ms=100; ms<=900; ms+=100) {
+        mockMtrlSetId=ms;
+        DWORD h=(DWORD)(200000+ms);
+        vanillaSoulCalls=0;
+        CHECK(ascensionSoulCost(nullptr,&h)==0 && !vanillaSoulCalls,"path ascension costs 0 souls");
+        vanillaMtrlCalls=0;
+        consumeAscensionMaterial(nullptr,ms);
+        CHECK(!vanillaMtrlCalls,"path ascension keeps upgrade material");
+    }
+    mockMtrlSetId=800;
+    { DWORD h=200801; vanillaSoulCalls=0; CHECK(ascensionSoulCost(nullptr,&h)==200 && vanillaSoulCalls==1,"infused +1 still costs souls"); }
+    { DWORD h=200806; vanillaSoulCalls=0; CHECK(ascensionSoulCost(nullptr,&h)==200 && vanillaSoulCalls==1,"infused +6 still costs souls"); }
+    mockMtrlSetId=0;
+    { DWORD h=200006; vanillaSoulCalls=0; CHECK(ascensionSoulCost(nullptr,&h)==200 && vanillaSoulCalls==1,"standard +6 still costs souls"); }
+    { DWORD h=1330100; vanillaSoulCalls=0; CHECK(ascensionSoulCost(nullptr,&h)==200 && vanillaSoulCalls==1,"pyromancy flame still costs souls"); }
+    mockMtrlSetId=1500;
+    { DWORD h=406000; vanillaSoulCalls=0; CHECK(ascensionSoulCost(nullptr,&h)==200 && vanillaSoulCalls==1,"boss weapon forging still costs souls"); }
+    mockMtrlSetId=800;
+    { DWORD h=0x10000000u|10000u; vanillaSoulCalls=0; CHECK(ascensionSoulCost(nullptr,&h)==200 && vanillaSoulCalls==1,"armor upgrade still costs souls"); }
+    for (int ms : {0, 1, 6, 11, 101, 406, 801, 1000, 1101, 1201, 1500, 2500, 6310}) {
+        vanillaMtrlCalls=0;
+        consumeAscensionMaterial(nullptr,ms);
+        CHECK(vanillaMtrlCalls==1,"non-infusion upgrades and boss weapons still consume materials");
+    }
     CHECK(resolveMenu(fixture)==ERROR_SUCCESS,"native opening signatures and original flag-manager reference validated");
     CHECK(qualityCameraPrepare(&camera,fixture)==ERROR_SUCCESS,"installed camera target instructions validated");
     CHECK(qualityCameraApply(&camera)==ERROR_SUCCESS && camera.applied==2,"both private camera sites patched");
