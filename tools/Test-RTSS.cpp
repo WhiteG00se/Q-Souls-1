@@ -44,8 +44,8 @@ int wmain(int argc, wchar_t **argv)
     if (!compiler) return 1;
     compileShader = (decltype(compileShader))(void *)GetProcAddress(compiler, "D3DCompile");
     if (!compileShader) return 1;
-    HWND window = CreateWindowExW(0, L"STATIC", L"Q Souls isolated RTSS compatibility check",
-        WS_OVERLAPPEDWINDOW, 30, 30, 400, 300, nullptr, nullptr, GetModuleHandleW(nullptr), nullptr);
+    HWND window = CreateWindowExW(WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, L"STATIC", L"Q Souls isolated RTSS compatibility check",
+        WS_POPUP, -32000, -32000, 400, 300, nullptr, nullptr, GetModuleHandleW(nullptr), nullptr);
     if (!window) return 1;
     DXGI_SWAP_CHAIN_DESC desc = {};
     desc.BufferDesc.Width = 640; desc.BufferDesc.Height = 480;
