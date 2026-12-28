@@ -8,7 +8,7 @@
 static void logMessage(const char *m) { (void)m; }
 BOOL replaceImport(void **slot, void *replacement) { *slot = replacement; return TRUE; }
 volatile LONG armorTargetPercent = 50;
-volatile LONG armorStatTenths[10] = {10, 10, 10, 10, 15, 10, 60, 2, 2, 3};
+volatile LONG armorStatTenths[10] = {3, 1, 1, 1, 2, 1, 7, 1, 1, 1};
 #include "../runtime/OptimizeArmor.h"
 #define CHECK(x, m) do { if (!(x)) { fprintf(stderr, "FAIL: %s (line %d)\n", m, __LINE__); return 1; } } while (0)
 

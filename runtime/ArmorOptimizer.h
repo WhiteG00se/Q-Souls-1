@@ -19,7 +19,9 @@ enum {
 
 // Defaults for Dark Souls Remastered (Base = Physical Defense at 1.0x):
 // Strike, Slash, Thrust, Magic, Fire, Lightning, Poise, Bleed, Poison, Curse (in tenths).
-#define ARMOR_DEFAULT_TENTHS {10, 10, 10, 10, 15, 10, 60, 2, 2, 3}
+// Simulated from the game's enemy attacks (bosses weighted higher) for the most effective HP:
+// most enemy hits are regular physical, which only Physical Defense covers. Poise is about 15-20% as influential.
+#define ARMOR_DEFAULT_TENTHS {3, 1, 1, 1, 2, 1, 7, 1, 1, 1}
 static const int armorDefaultTenths[ArmorStatCount] = ARMOR_DEFAULT_TENTHS;
 
 extern volatile LONG armorTargetPercent;
