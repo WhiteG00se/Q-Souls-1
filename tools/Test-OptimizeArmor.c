@@ -26,7 +26,7 @@ static float mockEquipWeight(BYTE *equip, BYTE flag) { (void)equip; (void)flag; 
 static void mockProtParam(SellParam *out, int id)
 {
     if (id == 570000 || id == 330000) { out->row = mockRows[5]; out->upgradeRow = NULL; return; }
-    int idx = (id / 1000) - 10;
+    int idx = id == 590005 ? 1 : (id / 1000) - 10;
     if (idx < 0 || idx >= 5) { out->row = NULL; out->upgradeRow = NULL; return; }
     out->row = mockRows[idx];
     out->upgradeRow = (id % 100) ? (BYTE *)mockUpg : NULL;
@@ -92,6 +92,20 @@ int wmain(int argc, wchar_t **argv)
     // Already over target weight -> returns FALSE.
     CHECK(!solveArmorSlots(slots, counts, 71.0f, 100.0f, 70, chosen), "over weight budget makes no changes");
 
+    // A load-raising piece makes room for a piece that is too heavy on its own, but never beyond the target.
+    ArmorCandidate mask = {4.0f, 10.0, 1}, heavy = {6.0f, 50.0, 2};
+    addArmorBonus(&mask, 10.0, 50, 0.0); // 4 weight - 50% of 10 = -1
+    const ArmorCandidate *loadSlots[4] = {&mask, NULL, &heavy, NULL};
+    int loadCounts[4] = {1, 0, 1, 0};
+    CHECK(solveArmorSlots(loadSlots, loadCounts, 44.9f, 100.0f, 50, chosen) && chosen[0] == 1 && chosen[2] == 2, "raised load makes room");
+    CHECK(solveArmorSlots(loadSlots, loadCounts, 45.0f, 100.0f, 50, chosen) && chosen[0] == 1 && chosen[2] == -1, "raised load stays safely within target");
+    CHECK(solveArmorSlots(loadSlots, loadCounts, 50.5f, 100.0f, 50, chosen) && chosen[0] == 1 && chosen[2] == -1, "raised load brings an overweight character back to the target");
+    ArmorCandidate father = {1.0f, 20.0, 0}, mother = father, child = father, plain = father;
+    addDs1ArmorEffect(&father, 590005, 100.0f, 50); addDs1ArmorEffect(&mother, 600000, 100.0f, 50);
+    addDs1ArmorEffect(&child, 610000, 100.0f, 50); addDs1ArmorEffect(&plain, 10000, 100.0f, 50);
+    CHECK(fabs(father.weight + 1.5) < 1e-3 && father.score == 20.0 && mother.weight == 1.0f && mother.score == 120.0 &&
+          child.score == 70.0 && plain.weight == 1.0f && plain.score == 20.0, "Mask of the Father, Mother and Child effects");
+
     // End-to-end mock of optimizeEquippedArmor: skips broken armor, Symbol of Avarice, and filled slots.
     BYTE dataRoot[0x20] = {0}, owner[0x600] = {0};
     BYTE *dataRootPtr = dataRoot;
@@ -105,8 +119,8 @@ int wmain(int argc, wchar_t **argv)
     // 1: Broken helmet (id=10000) -> durability 0 -> must be skipped
     entries[1].category = SellArmor; entries[1].id = 10000; entries[1].valid = 1; *(int *)((BYTE *)&entries[1] + 0x14) = 0;
     fillProtRow(mockRows[0], 0, 3.0f, 90, 30, 50, 200);
-    // 2: Intact upgraded helmet (id=11005) -> slot 0, weight 4.0
-    entries[2].category = SellArmor; entries[2].id = 11005; entries[2].valid = 1; *(int *)((BYTE *)&entries[2] + 0x14) = 150;
+    // 2: Intact upgraded Mask of the Father (id=590005) -> slot 0, weight 4.0
+    entries[2].category = SellArmor; entries[2].id = 590005; entries[2].valid = 1; *(int *)((BYTE *)&entries[2] + 0x14) = 150;
     fillProtRow(mockRows[1], 0, 4.0f, 20, 8, 10, 200);
     // 3: Heavy chest (id=12000) -> slot 1, weight 15.0 (already equipped slot 1 -> must NOT be equipped!)
     entries[3].category = SellArmor; entries[3].id = 12000; entries[3].valid = 1; *(int *)((BYTE *)&entries[3] + 0x14) = 200;
@@ -114,9 +128,9 @@ int wmain(int argc, wchar_t **argv)
     // 4: Gauntlets (id=13000) -> slot 2, weight 8.0
     entries[4].category = SellArmor; entries[4].id = 13000; entries[4].valid = 1; *(int *)((BYTE *)&entries[4] + 0x14) = 100;
     fillProtRow(mockRows[3], 2, 8.0f, 30, 10, 20, 200);
-    // 5: Too-heavy leggings (id=14000) -> slot 3, weight 20.0 (4+8+20=32 > 25)
+    // 5: Heavy leggings (id=14000) -> slot 3, weight 14.5: 4+8+14.5=26.5 only fits with the mask (25 + 50% of 3.5)
     entries[5].category = SellArmor; entries[5].id = 14000; entries[5].valid = 1; *(int *)((BYTE *)&entries[5] + 0x14) = 100;
-    fillProtRow(mockRows[4], 3, 20.0f, 15, 2, 5, 200);
+    fillProtRow(mockRows[4], 3, 14.5f, 15, 2, 5, 200);
     // 6: Crown of Dusk (head, id=330000) -> must be skipped
     entries[6].category = SellArmor; entries[6].id = 330000; entries[6].valid = 1; *(int *)((BYTE *)&entries[6] + 0x14) = 100;
 
@@ -145,7 +159,7 @@ int wmain(int argc, wchar_t **argv)
     armorImageBase = dlg; // dummy base for widgetNames offsets (ignored by mockFindDialog)
 
     CHECK(onEquipInput(dlg) == 1, "SELECT triggers optimizer");
-    CHECK(equippedSlots[0] == 2 && equippedSlots[1] == -1 && equippedSlots[2] == 4 && equippedSlots[3] == -1,
+    CHECK(equippedSlots[0] == 2 && equippedSlots[1] == -1 && equippedSlots[2] == 4 && equippedSlots[3] == 5,
           "equips best intact non-cursed armor into empty slots only");
     CHECK(mockRefreshCount == 3 && mockSound == 0, "refreshes all 3 equipment UI widgets and plays confirm sound");
 

@@ -8,6 +8,10 @@ enum {
     ArmorSelectButton = 0x9c,
     ArmorCrownOfDuskBase = 3300,
     ArmorSymbolOfAvariceBase = 5700,
+    ArmorMaskOfFatherBase = 5900,
+    ArmorMaskOfMotherBase = 6000,
+    ArmorMaskOfChildBase = 6100,
+    ArmorHpPercentScore = 10, // Simulated: 1% max HP prevents as many deaths as 10 defense points.
     ArmorRefreshMessage = 0x3ef
 };
 
@@ -49,6 +53,15 @@ static double ds1ArmorScore(const BYTE *row, const BYTE *upgradeRow, const LONG 
         (float)*(const uint16_t *)(row + 0xc6) * curRate
     };
     return scoreArmorStats(phys, stats, tenths);
+}
+
+static void addDs1ArmorEffect(ArmorCandidate *c, int id, float maxLoad, int targetPercent)
+{
+    switch (id / 100) {
+    case ArmorMaskOfFatherBase: addArmorBonus(c, maxLoad * 0.05, targetPercent, 0.0); break;
+    case ArmorMaskOfMotherBase: addArmorBonus(c, 0.0, targetPercent, 10 * ArmorHpPercentScore); break;
+    case ArmorMaskOfChildBase: addArmorBonus(c, 0.0, targetPercent, 5 * ArmorHpPercentScore); break; // Stamina recovery, valued like 5% HP.
+    }
 }
 
 static void refreshEquipWidgets(BYTE *dlg)
@@ -114,6 +127,7 @@ static BOOL optimizeEquippedArmor(BYTE *dlg)
         c.weight = *(const float *)(param.row + 0x20);
         c.score = ds1ArmorScore(param.row, param.upgradeRow, tenths);
         c.token = i;
+        addDs1ArmorEffect(&c, entry->id, maxLoad, targetPercent);
         lists[slot][counts[slot]++] = c;
     }
 

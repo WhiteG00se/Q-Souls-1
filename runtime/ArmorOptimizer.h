@@ -69,7 +69,7 @@ static inline double scoreArmorStats(float phys, const float stats[ArmorStatCoun
 }
 
 typedef struct {
-    float weight;
+    float weight; // Negative when the piece raises max load by more than it weighs.
     double score;
     int token;
 } ArmorCandidate;
@@ -83,6 +83,14 @@ typedef struct {
 static inline BOOL armorFitsRatio(float currentWeight, double addedWeight, float maxLoad, float maxRatio)
 {
     return maxLoad > 0.0f && (float)((double)currentWeight + addedWeight) / maxLoad <= maxRatio;
+}
+
+// Raising max load by loadBonus leaves room for targetPercent of it, so it counts as that much less weight.
+static inline void addArmorBonus(ArmorCandidate *c, double loadBonus, int targetPercent, double score)
+{
+    // The margin keeps float rounding in the game from ending up just above the target.
+    if (loadBonus != 0.0) c->weight -= (float)(loadBonus * targetPercent / 100.0 - 0.0001);
+    c->score += score;
 }
 
 static int compareArmorCandidate(const void *lhs, const void *rhs)
@@ -103,16 +111,14 @@ static int compareArmorPair(const void *lhs, const void *rhs)
     return 0;
 }
 
-static int pruneArmorSlot(const ArmorCandidate *input, int count, float currentWeight,
-                          float maxLoad, float maxRatio, ArmorCandidate **out)
+static int pruneArmorSlot(const ArmorCandidate *input, int count, ArmorCandidate **out)
 {
     ArmorCandidate *list = (ArmorCandidate *)malloc((size_t)(count + 1) * sizeof(*list));
     if (!list) return -1;
     int n = 0;
     list[n].weight = 0.0f; list[n].score = 0.0; list[n].token = -1; ++n;
     for (int i = 0; i < count; ++i) {
-        if (input[i].score <= 1e-9 || input[i].weight < 0.0f) continue;
-        if (!armorFitsRatio(currentWeight, (double)input[i].weight, maxLoad, maxRatio)) continue;
+        if (input[i].score <= 1e-9) continue;
         list[n++] = input[i];
     }
     qsort(list, (size_t)n, sizeof(*list), compareArmorCandidate);
@@ -128,8 +134,7 @@ static int pruneArmorSlot(const ArmorCandidate *input, int count, float currentW
     return kept;
 }
 
-static int combineArmorHalf(const ArmorCandidate *a, int na, const ArmorCandidate *b, int nb,
-                            float currentWeight, float maxLoad, float maxRatio, ArmorPair **out)
+static int combineArmorHalf(const ArmorCandidate *a, int na, const ArmorCandidate *b, int nb, ArmorPair **out)
 {
     size_t total = (size_t)na * (size_t)nb;
     ArmorPair *pairs = (ArmorPair *)malloc(total * sizeof(*pairs));
@@ -137,9 +142,7 @@ static int combineArmorHalf(const ArmorCandidate *a, int na, const ArmorCandidat
     int n = 0;
     for (int i = 0; i < na; ++i) {
         for (int j = 0; j < nb; ++j) {
-            double w = (double)a[i].weight + (double)b[j].weight;
-            if (w > 0.0 && !armorFitsRatio(currentWeight, w, maxLoad, maxRatio)) continue;
-            pairs[n].weight = w;
+            pairs[n].weight = (double)a[i].weight + (double)b[j].weight;
             pairs[n].score = a[i].score + b[j].score;
             pairs[n].first = a[i].token;
             pairs[n].second = b[j].token;
@@ -167,7 +170,6 @@ static inline BOOL solveArmorSlots(const ArmorCandidate *const slots[4], const i
     for (int s = 0; s < 4; ++s) chosen[s] = -1;
     if (maxLoad <= 0.0f || targetPercent < ArmorTargetMin || targetPercent > ArmorTargetMax) return FALSE;
     float maxRatio = (float)targetPercent / 100.0f;
-    if (!armorFitsRatio(currentWeight, 0.0, maxLoad, maxRatio)) return FALSE;
 
     ArmorCandidate *pruned[4] = {NULL, NULL, NULL, NULL};
     int pn[4] = {0, 0, 0, 0};
@@ -177,11 +179,11 @@ static inline BOOL solveArmorSlots(const ArmorCandidate *const slots[4], const i
     double bestScore = -1.0, bestWeight = 1e30;
 
     for (int s = 0; s < 4; ++s) {
-        pn[s] = pruneArmorSlot(slots[s], counts[s], currentWeight, maxLoad, maxRatio, &pruned[s]);
+        pn[s] = pruneArmorSlot(slots[s], counts[s], &pruned[s]);
         if (pn[s] < 0) goto cleanup;
     }
-    nl = combineArmorHalf(pruned[0], pn[0], pruned[1], pn[1], currentWeight, maxLoad, maxRatio, &left);
-    nr = combineArmorHalf(pruned[2], pn[2], pruned[3], pn[3], currentWeight, maxLoad, maxRatio, &right);
+    nl = combineArmorHalf(pruned[0], pn[0], pruned[1], pn[1], &left);
+    nr = combineArmorHalf(pruned[2], pn[2], pruned[3], pn[3], &right);
     if (nl <= 0 || nr <= 0) goto cleanup;
 
     j = nr - 1;
