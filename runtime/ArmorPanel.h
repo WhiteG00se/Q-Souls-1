@@ -20,9 +20,7 @@ constexpr ArmorStatDef armorStats[ArmorStatCount] = {
     {"Fire Defense", L"Fire"},
     {"Lightning Defense", L"Lightning"},
     {"Poise", L"Poise"},
-    {"Bleed Resistance", L"Bleed"},
-    {"Poison Resistance", L"Poison"},
-    {"Curse Resistance", L"Curse"}
+    {"Status Resistances (average)", L"Status"}
 };
 
 constexpr unsigned armorRowCount = 1 + ArmorStatCount;

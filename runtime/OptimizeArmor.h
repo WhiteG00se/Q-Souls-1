@@ -11,7 +11,7 @@ enum {
     ArmorMaskOfFatherBase = 5900,
     ArmorMaskOfMotherBase = 6000,
     ArmorMaskOfChildBase = 6100,
-    ArmorHpPercentScore = 10, // Simulated: 1% max HP prevents as many deaths as 10 defense points.
+    ArmorHpPercentScore = 13, // Simulated for NG+: 1% max HP is worth as much as 13 defense points.
     ArmorRefreshMessage = 0x3ef
 };
 
@@ -48,9 +48,9 @@ static double ds1ArmorScore(const BYTE *row, const BYTE *upgradeRow, const LONG 
         (float)*(const uint16_t *)(row + 0xb6) * fRate,
         (float)*(const uint16_t *)(row + 0xb8) * tRate,
         (float)*(const uint16_t *)(row + 0xae),
-        (float)*(const uint16_t *)(row + 0xc4) * bldRate,
-        (float)*(const uint16_t *)(row + 0xc0) * poiRate,
-        (float)*(const uint16_t *)(row + 0xc6) * curRate
+        ((float)*(const uint16_t *)(row + 0xc4) * bldRate +
+         (float)*(const uint16_t *)(row + 0xc0) * poiRate +
+         (float)*(const uint16_t *)(row + 0xc6) * curRate) / 3.0f
     };
     return scoreArmorStats(phys, stats, tenths);
 }

@@ -372,7 +372,8 @@ int wmain(int argc, wchar_t **argv)
     setFlag(&word,armorRequestFlag,true); tick(3400,0,true,true,true,99);
     CHECK(editing && armorMode && qualityText(armorText,sizeof(armorText)) &&
         strstr(armorText,"Optimize Armor") && strstr(armorText,"Base: Physical Defense (1.0x)") &&
-        strstr(armorText,"> Equip Weight < 50% (default) >") && strstr(armorText,"Poise < 0.7x (default) >"),
+        strstr(armorText,"> Equip Weight < 50% (default) >") && strstr(armorText,"Poise < 1.0x (default) >") &&
+        strstr(armorText,"Status Resistances (average) < 0.1x (default) >"),
         "armor panel opens with researched defaults");
     tick(3410,0,true,true,true,99); tick(3420,4,true,true,true,99);
     CHECK(armorTargetPercent==49 && GetPrivateProfileIntW(L"OptimizeArmor",L"EquipWeightPercent",0,settingsPath)==49,"D-pad left lowers equip weight by 1%");

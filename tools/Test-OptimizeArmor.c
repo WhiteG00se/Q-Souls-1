@@ -7,8 +7,9 @@
 #include "../runtime/RuntimeStartup.h"
 static void logMessage(const char *m) { (void)m; }
 BOOL replaceImport(void **slot, void *replacement) { *slot = replacement; return TRUE; }
+#include "../runtime/ArmorOptimizer.h"
 volatile LONG armorTargetPercent = 50;
-volatile LONG armorStatTenths[10] = {3, 1, 1, 1, 2, 1, 7, 1, 1, 1};
+volatile LONG armorStatTenths[ArmorStatCount] = ARMOR_DEFAULT_TENTHS;
 #include "../runtime/OptimizeArmor.h"
 #define CHECK(x, m) do { if (!(x)) { fprintf(stderr, "FAIL: %s (line %d)\n", m, __LINE__); return 1; } } while (0)
 
@@ -100,11 +101,17 @@ int wmain(int argc, wchar_t **argv)
     CHECK(solveArmorSlots(loadSlots, loadCounts, 44.9f, 100.0f, 50, chosen) && chosen[0] == 1 && chosen[2] == 2, "raised load makes room");
     CHECK(solveArmorSlots(loadSlots, loadCounts, 45.0f, 100.0f, 50, chosen) && chosen[0] == 1 && chosen[2] == -1, "raised load stays safely within target");
     CHECK(solveArmorSlots(loadSlots, loadCounts, 50.5f, 100.0f, 50, chosen) && chosen[0] == 1 && chosen[2] == -1, "raised load brings an overweight character back to the target");
+    {
+        BYTE row[232] = {0};
+        const LONG status[ArmorStatCount] = {0, 0, 0, 0, 0, 0, 0, 10};
+        *(uint16_t *)(row + 0xc4) = 10; *(uint16_t *)(row + 0xc0) = 20; *(uint16_t *)(row + 0xc6) = 60;
+        CHECK(fabs(ds1ArmorScore(row, NULL, status) - 30.0) < 1e-4, "status resistances count as their average");
+    }
     ArmorCandidate father = {1.0f, 20.0, 0}, mother = father, child = father, plain = father;
     addDs1ArmorEffect(&father, 590005, 100.0f, 50); addDs1ArmorEffect(&mother, 600000, 100.0f, 50);
     addDs1ArmorEffect(&child, 610000, 100.0f, 50); addDs1ArmorEffect(&plain, 10000, 100.0f, 50);
-    CHECK(fabs(father.weight + 1.5) < 1e-3 && father.score == 20.0 && mother.weight == 1.0f && mother.score == 120.0 &&
-          child.score == 70.0 && plain.weight == 1.0f && plain.score == 20.0, "Mask of the Father, Mother and Child effects");
+    CHECK(fabs(father.weight + 1.5) < 1e-3 && father.score == 20.0 && mother.weight == 1.0f && mother.score == 150.0 &&
+          child.score == 85.0 && plain.weight == 1.0f && plain.score == 20.0, "Mask of the Father, Mother and Child effects");
 
     // End-to-end mock of optimizeEquippedArmor: skips broken armor, Symbol of Avarice, and filled slots.
     BYTE dataRoot[0x20] = {0}, owner[0x600] = {0};
