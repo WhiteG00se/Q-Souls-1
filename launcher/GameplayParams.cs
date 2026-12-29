@@ -139,16 +139,19 @@ public static class GameplayParams
     static readonly float[] PhysicalBlock = { 70, 85, 88, 91 };
     const float MaximumUpgrade = 0.1f;
 
-    static int BlockClass(byte motion, byte guardMotion)
+    static int BlockClass(int id, byte motion, byte guardMotion)
     {
         switch (motion) // wepmotionCategory
         {
-            case 41: return 1; // Catalysts, talismans, pyromancy flames, Skull Lantern
-            case 20: case 23: case 28: case 29: case 30: case 43: // Daggers, straight and curved swords, katanas, axes, whips
+            case 41: case 43: return 1; // Catalysts, talismans, pyromancy flames, Skull Lantern, whips
+            case 20: case 23: case 28: case 29: case 30: // Daggers, straight and curved swords, katanas, axes
                 return 2;
-            case 25: case 27: case 33: case 36: case 38: case 42: // (Curved) greatswords, thrusting swords, hammers, spears, halberds, fists
+            case 25: case 27: case 33: case 42: // (Curved) greatswords, thrusting swords, hammers, fists
                 return 3;
-            case 26: case 32: case 35: case 47: return 4; // Ultra greatswords, greataxes, great hammers, greatshields
+            case 26: case 32: case 35: case 36: case 47: return 4; // Ultra greatswords, greataxes, great hammers, spears, greatshields
+            case 38: // Halberds, except Scythe, Great Scythe and Lifehunt Scythe
+                id /= 1000;
+                return id == 1107 || id == 1150 || id == 1151 ? 3 : 4;
             case 48: return guardMotion == 2 ? 2 : 3; // 2 is the small-shield guard stance.
             default: throw new InvalidDataException("Unsupported weapon category " + motion + ".");
         }
@@ -167,11 +170,12 @@ public static class GameplayParams
     static void PatchBlocking(byte[] data)
     {
         var types = new HashSet<int>();
-        foreach (int row in Open(data, "EquipParamWeapon", 272).Rows.Values)
+        foreach (KeyValuePair<int, int> weapon in Open(data, "EquipParamWeapon", 272).Rows)
         {
+            int row = weapon.Value;
             // Zero means that the equipment cannot block, such as bows and ammunition.
             if (BitConverter.ToSingle(data, row + 48) <= 0) continue;
-            int index = BlockClass(data[row + 227], data[row + 228]) - 1;
+            int index = BlockClass(weapon.Key, data[row + 227], data[row + 228]) - 1;
             Write(data, row + 48, PhysicalBlock[index]);
             Write(data, row + 212, BitConverter.GetBytes(Stability[index])); // staminaGuardDef
             types.Add(BitConverter.ToInt16(data, row + 214)); // reinforceTypeId

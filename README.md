@@ -23,10 +23,10 @@
 - Heal, Great Heal and Great Heal Excerpt also heal allies within 40 m for the same amount; Soothing & Bountiful Sunlight reach 60 m
 - Ripostes (not backstabs) restore 10% of each attuned spell's combined maximum uses (rounded down) plus 1 use
 - Reworked blocking (physical block, stability from +0 to max upgrade):
-  - 70%, 50–55: Catalysts, talismans, pyromancy flames, Skull Lantern
-  - 85%, 60–66: Daggers, straight swords, curved swords, katanas, axes, whips, small shields
-  - 88%, 70–77: Greatswords, curved greatswords, thrusting swords, hammers, spears, halberds, scythes, Dark Hand, medium shields
-  - 91%, 80–88: Ultra greatswords, greataxes, great hammers, greatshields
+  - 70%, 50–55: Catalysts, talismans, pyromancy flames, whips, Skull Lantern
+  - 85%, 60–66: Daggers, straight swords, curved swords, katanas, axes, small shields
+  - 88%, 70–77: Greatswords, curved greatswords, thrusting swords, hammers, scythes, Dark Hand, medium shields
+  - 91%, 80–88: Ultra greatswords, greataxes, great hammers, spears, halberds, greatshields
 - Upgrade Equipment at every bonfire: after a confirmation, brings every carried weapon, shield and armor piece to the highest upgrade level among carried equipment using the same upgrade materials (each infusion path stays separate; Pyromancy Flames and the Bottomless Box are skipped; no materials or souls spent)
 - Sell Items at every bonfire, with the native sell menu
 - Sell Duplicates at every bonfire: after a confirmation, sells extra copies of armor and shields, and weapons beyond two of each. The most upgraded copies and equipped items are kept
