@@ -12,7 +12,7 @@
 - Optional controller detection helper
 - Elden Ring Inputs+ in Q Souls (off by default), for XInput controllers:
   - Tap Y: Interact (A only confirms in menus)
-  - Hold Y + RB / LB: Two-hand the right / left weapon
+  - Hold Y + RB / LB: Two-hand the right / left weapon, again to go back
   - D-pad left / right: Switch between overlapping prompts
 - Optional Q Scaling for NG+ 3 Player (launcher toggle, requires Seamless Co-op). Per extra player: enemies +40% HP; bosses +100% HP, +20% posture; no extra damage or enemy posture
 - Disable Invasions (launcher toggle, on by default, requires Seamless Co-op)
